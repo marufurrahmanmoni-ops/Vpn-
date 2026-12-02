@@ -23,6 +23,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -33,6 +34,8 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -48,6 +51,8 @@ import com.moni.freeglobalvpn.data.ThemeMode
 import com.moni.freeglobalvpn.ui.MainViewModel
 import com.moni.freeglobalvpn.ui.components.AppCard
 import com.moni.freeglobalvpn.ui.components.SectionTitle
+import com.moni.freeglobalvpn.vpn.MagiskTweaks
+import kotlinx.coroutines.launch
 
 @Composable
 fun SettingsScreen(vm: MainViewModel, openBypass: () -> Unit, openAbout: () -> Unit, openPrivacy: () -> Unit, openDeveloper: () -> Unit, toast: (String) -> Unit) {
@@ -132,6 +137,9 @@ fun SettingsScreen(vm: MainViewModel, openBypass: () -> Unit, openAbout: () -> U
             }
             TextButton(onClick = { picker.launch(arrayOf("*/*")) }) { Text("Import .ovpn file") }
         }
+
+        SectionTitle("Device tweaks (Magisk, root only)")
+        MagiskTweaksCard(toast)
 
         SectionTitle("Developer options")
         AppCard(Modifier.clickable(onClick = openDeveloper)) {
@@ -219,4 +227,53 @@ private fun ImportDialog(onDismiss: () -> Unit, onImport: (String, String, Strin
         confirmButton = { TextButton(onClick = { onImport(name, cc, user, pass) }) { Text("Import") } },
         dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } },
     )
+}
+
+@Composable
+private fun MagiskTweaksCard(toast: (String) -> Unit) {
+    val scope = rememberCoroutineScope()
+    var rootOk by remember { mutableStateOf<Boolean?>(null) }
+    var installed by remember { mutableStateOf(false) }
+    var density by remember { mutableStateOf("auto") }
+    var font by remember { mutableStateOf("auto") }
+    var anim by remember { mutableStateOf("auto") }
+
+    LaunchedEffect(Unit) {
+        rootOk = MagiskTweaks.hasRoot()
+        if (rootOk == true) {
+            installed = MagiskTweaks.isModuleInstalled()
+            MagiskTweaks.read()?.let { c ->
+                density = c.displayDensity; font = c.fontScale; anim = c.animationScale
+            }
+        }
+    }
+
+    AppCard {
+        Text(
+            "Optional. Needs a rooted phone with Magisk and the \"Free Global VPN Tweaks\" module installed. " +
+                "Changes apply after a reboot. Leave a field as \"auto\" to keep the phone's own setting.",
+            style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        Spacer(Modifier.height(8.dp))
+        when {
+            rootOk == null -> Text("Checking root…", style = MaterialTheme.typography.bodySmall)
+            rootOk == false -> Text("Root not granted to this app – tweaks are unavailable.", style = MaterialTheme.typography.bodySmall)
+            !installed -> Text("Module not found. Install it in Magisk, reboot, then reopen this screen.", style = MaterialTheme.typography.bodySmall)
+            else -> {
+                OutlinedTextField(density, { density = it }, label = { Text("Display density (160–640 or auto)") }, singleLine = true, modifier = Modifier.fillMaxWidth())
+                OutlinedTextField(font, { font = it }, label = { Text("Font scale (0.85–1.5 or auto)") }, singleLine = true, modifier = Modifier.fillMaxWidth())
+                OutlinedTextField(anim, { anim = it }, label = { Text("Animation scale (0–2 or auto)") }, singleLine = true, modifier = Modifier.fillMaxWidth())
+                Spacer(Modifier.height(8.dp))
+                Button(onClick = {
+                    val cfg = MagiskTweaks.Config(density.trim(), font.trim(), anim.trim())
+                    val err = MagiskTweaks.validate(cfg)
+                    if (err != null) { toast(err); return@Button }
+                    scope.launch {
+                        val ok = MagiskTweaks.write(cfg)
+                        toast(if (ok) "Saved. Reboot the phone to apply." else "Could not write the config (root denied?)")
+                    }
+                }) { Text("Save tweaks") }
+            }
+        }
+    }
 }
