@@ -1,0 +1,7 @@
+id=fgv_tweaks
+name=Free Global VPN Tweaks
+version=v1.0.0
+versionCode=1
+author=Md. Marufur Rahman Moni
+description=Optional display and system tweaks for Free Global VPN. Everything is OFF by default; edit /data/adb/fgv_tweaks.conf and reboot.
+minMagisk=20400
