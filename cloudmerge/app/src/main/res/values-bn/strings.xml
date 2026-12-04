@@ -369,4 +369,27 @@
     <string name="serve_read_only">শুধু পড়া (আপলোড, নাম বদল বা মোছা নয়)</string>
     <string name="serve_no_wifi">আগে Wi-Fi-তে যুক্ত হোন। CloudMerge কখনো মোবাইল ডেটায় শেয়ার করে না।</string>
     <string name="serve_help">একই Wi-Fi-এর কম্পিউটার থেকে যেকোনো WebDAV client দিয়ে যুক্ত হোন: rclone, WinSCP, Cyberduck, Total Commander, বা Linux file manager (dav://ঠিকানা)। macOS Finder (Go → Connect to Server) শুধু পড়ার জন্য খোলে। Windows Explorer সাধারণ HTTP-তে পাসওয়ার্ড নেয় না (registry বদলাতে হয়), তাই সেখানে WinSCP বা rclone ব্যবহার করুন।\n\nআপলোড করা ফাইল transfer queue আপলোড ও যাচাই করার পরে দেখা যায়। মোছা ফাইল Drive ট্র্যাশে যায়। সংযোগটি সাধারণ HTTP: শুধু বিশ্বস্ত নেটওয়ার্কে ব্যবহার করুন। Stop চাপলে শেয়ার বন্ধ হয়; Android দিনে প্রায় ৬ ঘণ্টা পর এটি বন্ধ করে দিতে পারে।</string>
+    <string name="rc_title">অন্যান্য ক্লাউড</string>
+    <string name="rc_add">ক্লাউড যোগ করুন</string>
+    <string name="rc_added">%1$s যোগ হয়েছে</string>
+    <string name="rc_intro">সঙ্গে থাকা rclone দিয়ে OneDrive, Dropbox, pCloud, Box, MEGA, SFTP, FTP ও WebDAV। সাইন-ইন ও পাসওয়ার্ড শুধু এই ফোনে থাকে, Android Keystore-এর চাবি দিয়ে এনক্রিপ্ট করা ফাইলে।</string>
+    <string name="rc_not_included">এই বিল্ডে rclone নেই, তাই অন্যান্য ক্লাউড ব্যবহার করা যাবে না।</string>
+    <string name="rc_jobs">চলছে</string>
+    <string name="rc_to_unified">Unified Drive-এ কপি করুন</string>
+    <string name="rc_unified_folder">Unified Drive ফোল্ডার</string>
+    <string name="rc_remove_confirm">%1$s CloudMerge থেকে সরাবেন? এর সাইন-ইন এই ফোন থেকে মুছে যাবে। ক্লাউডের ফাইলে হাত দেওয়া হবে না।</string>
+    <string name="rc_delete_confirm">এই ক্লাউড থেকে %1$s মুছবেন? এখান থেকে ফেরানো যাবে না।</string>
+    <string name="rc_optional">(ঐচ্ছিক)</string>
+    <string name="rc_oauth_note">ব্রাউজারে প্রোভাইডারের সাইন-ইন পাতা খুলবে। অনুমতি দেওয়ার পরে CloudMerge-এ ফিরে আসুন। rclone এই প্রোভাইডারে নিজের app registration ব্যবহার করে।</string>
+    <string name="rc_password_note">পাসওয়ার্ড শুধু এই ফোনে, এনক্রিপ্ট করা rclone কনফিগারেশনের ভেতরে রাখা হয়।</string>
+    <string name="rc_sign_in">সাইন ইন</string>
+    <string name="rc_email">ইমেইল</string>
+    <string name="rc_password">পাসওয়ার্ড</string>
+    <string name="rc_host">সার্ভার</string>
+    <string name="rc_user">ব্যবহারকারীর নাম</string>
+    <string name="rc_port">পোর্ট</string>
+    <string name="rc_explicit_tls">Explicit TLS (true/false)</string>
+    <string name="rc_url">ঠিকানা (https://…)</string>
+    <string name="settings_other_clouds">অন্যান্য ক্লাউড</string>
+    <string name="serve_keystore_error">Android Keystore পাওয়া যাচ্ছে না, তাই পাসওয়ার্ড নিরাপদে রাখা যাচ্ছে না এবং শেয়ার বন্ধ।</string>
 </resources>

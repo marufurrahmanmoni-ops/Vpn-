@@ -34,6 +34,7 @@ class SecurityRepository @Inject constructor(
     private val db: AppDatabase,
     private val opener: FileOpener,
     private val ownClient: com.moni.cloudmerge.data.auth.OwnClientAuth,
+    private val rclone: com.moni.cloudmerge.data.rclone.RcloneRepository,
 ) {
     private val pinFile get() = File(context.noBackupFilesDir, "pin.v1")
     private val _locked = MutableStateFlow(false)
@@ -83,6 +84,7 @@ class SecurityRepository @Inject constructor(
         db.accounts().all().forEach { runCatching { auth.revoke(it.id) } }
         auth.clearMemory()
         ownClient.wipe()
+        rclone.wipe()
         db.clearAllTables()
         opener.clearCache()
         context.cacheDir.listFiles()?.forEach { it.deleteRecursively() }

@@ -76,7 +76,13 @@ android {
         }
     }
 
+    // rclone for other clouds, built by tools/build-rclone.sh (optional: without it the feature says so).
+    val rcloneLibs = rootProject.file("build/rclone/jniLibs")
+    if (rcloneLibs.isDirectory) sourceSets.getByName("main").jniLibs.directories.add(rcloneLibs.absolutePath)
+
     packaging {
+        // Extracted to nativeLibraryDir, the only app location Android lets a program run from.
+        jniLibs.useLegacyPackaging = true
         resources.excludes += listOf("/META-INF/{AL2.0,LGPL2.1}", "META-INF/versions/9/OSGI-INF/MANIFEST.MF")
     }
 }
@@ -158,5 +164,6 @@ val prepareRobolectricJars by tasks.registering(Sync::class) {
 tasks.withType<Test>().configureEach {
     dependsOn(prepareRobolectricJars)
     systemProperty("robolectric.offline", "true")
+    systemProperty("rclone.test.binary", rootProject.file("build/rclone/host/rclone").absolutePath)
     systemProperty("robolectric.dependency.dir", robolectricJars.get().asFile.absolutePath)
 }

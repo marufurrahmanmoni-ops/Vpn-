@@ -382,4 +382,27 @@
     <string name="serve_read_only">Read-only (no uploads, renames or deletions)</string>
     <string name="serve_no_wifi">Connect to Wi-Fi first. CloudMerge never shares over mobile data.</string>
     <string name="serve_help">Connect from a computer on the same Wi-Fi with any WebDAV client: rclone, WinSCP, Cyberduck, Total Commander, or the Linux file manager (dav://address). macOS Finder (Go → Connect to Server) opens it read-only. Windows Explorer refuses passwords over plain HTTP unless you change a registry setting, so use WinSCP or rclone there.\n\nUploads appear after the transfer queue has uploaded and verified them. Deleted files go to Drive trash. The connection is plain HTTP: use it only on a network you trust. Sharing stops when you tap Stop, and Android may stop it after about 6 hours a day.</string>
+    <string name="rc_title">Other clouds</string>
+    <string name="rc_add">Add cloud</string>
+    <string name="rc_added">Added %1$s</string>
+    <string name="rc_intro">OneDrive, Dropbox, pCloud, Box, MEGA, SFTP, FTP and WebDAV through the bundled rclone. Sign-ins and passwords are kept only on this phone, in a file encrypted with a key from the Android Keystore.</string>
+    <string name="rc_not_included">This build does not include rclone, so other clouds are unavailable.</string>
+    <string name="rc_jobs">Running</string>
+    <string name="rc_to_unified">Copy to Unified Drive</string>
+    <string name="rc_unified_folder">Unified Drive folder</string>
+    <string name="rc_remove_confirm">Remove %1$s from CloudMerge? Its sign-in is deleted from this phone. Files in the cloud are not touched.</string>
+    <string name="rc_delete_confirm">Delete %1$s from this cloud? This cannot be undone here.</string>
+    <string name="rc_optional">(optional)</string>
+    <string name="rc_oauth_note">Your browser opens the provider\'s sign-in page. After you allow access, come back to CloudMerge. rclone uses its own app registration with this provider.</string>
+    <string name="rc_password_note">The password is stored only on this phone, inside the encrypted rclone configuration.</string>
+    <string name="rc_sign_in">Sign in</string>
+    <string name="rc_email">Email</string>
+    <string name="rc_password">Password</string>
+    <string name="rc_host">Server</string>
+    <string name="rc_user">User name</string>
+    <string name="rc_port">Port</string>
+    <string name="rc_explicit_tls">Explicit TLS (true/false)</string>
+    <string name="rc_url">Address (https://…)</string>
+    <string name="settings_other_clouds">Other clouds</string>
+    <string name="serve_keystore_error">The Android Keystore is not available, so a password can\'t be stored safely and sharing is off.</string>
 </resources>

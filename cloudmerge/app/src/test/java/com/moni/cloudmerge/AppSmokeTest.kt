@@ -7,6 +7,9 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.hasScrollAction
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.performSemanticsAction
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import org.junit.Rule
 import org.junit.Test
@@ -20,6 +23,7 @@ import org.robolectric.annotation.Config
 @RunWith(AndroidJUnit4::class)
 @Config(sdk = [35])
 class AppSmokeTest {
+
     @get:Rule val compose = createAndroidComposeRule<MainActivity>()
 
     private fun text(id: Int) = compose.activity.getString(id)
@@ -46,5 +50,36 @@ class AppSmokeTest {
         compose.onAllNodesWithText(text(R.string.nav_settings))[0].performClick()
         compose.onAllNodes(hasScrollAction())[0].performScrollToNode(hasText("Md. Marufur Rahman Moni"))
         compose.onNodeWithText("Md. Marufur Rahman Moni").assertExists()
+    }
+
+    private fun openFromSettings(entry: Int) {
+        compose.onAllNodesWithText(text(R.string.nav_settings))[0].performClick()
+        compose.onAllNodes(hasScrollAction())[0].performScrollToNode(hasClickAction() and hasText(text(entry)))
+        // The row can sit under the bottom bar after scrolling, so trigger its click action directly.
+        compose.onNode(hasClickAction() and hasText(text(entry))).performSemanticsAction(SemanticsActions.OnClick)
+        compose.waitForIdle()
+    }
+
+    @Test fun syncTasksOpen() {
+        openFromSettings(R.string.sync_title)
+        compose.onNodeWithText(text(R.string.sync_empty)).assertExists()
+    }
+
+    @Test fun filesAppAndWifiShareOpen() {
+        openFromSettings(R.string.serve_screen_title)
+        compose.onAllNodesWithText(text(R.string.serve_screen_title))[0].assertExists()
+    }
+
+    @Test fun otherCloudsOpen() {
+        openFromSettings(R.string.settings_other_clouds)
+        compose.onNodeWithText(text(R.string.rc_title)).assertExists()
+        // Robolectric has no native library folder, so the screen must say rclone is missing rather than crash.
+        compose.onNodeWithText(text(R.string.rc_not_included)).assertExists()
+    }
+
+    @Test fun ownClientCardOnAccounts() {
+        compose.onAllNodesWithText(text(R.string.nav_accounts))[0].performClick()
+        compose.waitForIdle()
+        compose.onNodeWithText(text(R.string.own_title)).assertExists()
     }
 }

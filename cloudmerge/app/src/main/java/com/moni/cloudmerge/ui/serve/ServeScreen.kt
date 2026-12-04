@@ -78,7 +78,8 @@ fun ServeScreen(onBack: () -> Unit, vm: ServeViewModel = hiltViewModel()) {
     val state by vm.state.collectAsState()
     val cfg by vm.config.collectAsState()
     val context = LocalContext.current
-    var password by remember { mutableStateOf(vm.password()) }
+    // Null if the Android Keystore can't be used (the share then refuses to start).
+    var password by remember { mutableStateOf(runCatching { vm.password() }.getOrNull()) }
     var show by remember { mutableStateOf(false) }
     fun copy(text: String) = context.getSystemService(ClipboardManager::class.java).setPrimaryClip(ClipData.newPlainText("cloudmerge", text))
 
@@ -114,11 +115,15 @@ fun ServeScreen(onBack: () -> Unit, vm: ServeViewModel = hiltViewModel()) {
                             Button(onClick = { vm.start() }) { Text(stringResource(R.string.serve_start)) }
                         }
                     }
-                    Text(stringResource(R.string.serve_password_x, if (show) password else "••••••••••••"))
-                    Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                        TextButton(onClick = { show = !show }) { Text(stringResource(if (show) R.string.serve_hide else R.string.serve_show)) }
-                        TextButton(onClick = { copy(password) }) { Text(stringResource(R.string.files_copy)) }
-                        TextButton(onClick = { password = vm.newPassword() }) { Text(stringResource(R.string.serve_new_password)) }
+                    val pw = password
+                    if (pw == null) Text(stringResource(R.string.serve_keystore_error), color = MaterialTheme.colorScheme.error)
+                    else {
+                        Text(stringResource(R.string.serve_password_x, if (show) pw else "••••••••••••"))
+                        Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                            TextButton(onClick = { show = !show }) { Text(stringResource(if (show) R.string.serve_hide else R.string.serve_show)) }
+                            TextButton(onClick = { copy(pw) }) { Text(stringResource(R.string.files_copy)) }
+                            TextButton(onClick = { password = runCatching { vm.newPassword() }.getOrNull() }) { Text(stringResource(R.string.serve_new_password)) }
+                        }
                     }
                     if (state is ServeState.Running) Text(stringResource(R.string.serve_restart_note), style = MaterialTheme.typography.bodySmall)
                 }
