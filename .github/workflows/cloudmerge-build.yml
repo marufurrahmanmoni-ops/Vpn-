@@ -1,0 +1,47 @@
+# CloudMerge: tests, lint and APKs on every change under cloudmerge/ (or manually).
+name: CloudMerge build
+on:
+  workflow_dispatch:
+  push:
+    paths: ["cloudmerge/**", ".github/workflows/cloudmerge-build.yml"]
+  pull_request:
+    paths: ["cloudmerge/**", ".github/workflows/cloudmerge-build.yml"]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    defaults:
+      run:
+        working-directory: cloudmerge
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: "21" }
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Install SDK packages
+        run: |
+          SDKM="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          yes | "$SDKM" --licenses > /dev/null || true
+          "$SDKM" "platforms;android-37.2" "build-tools;37.0.0" > /dev/null
+      - name: Unit, Robolectric and end-to-end tests
+        run: ./gradlew --no-daemon :app:testDebugUnitTest
+      - name: Lint
+        run: ./gradlew --no-daemon :app:lintDebug
+      - name: Debug + release APKs
+        run: ./gradlew --no-daemon :app:assembleDebug :app:assembleRelease
+      - name: Installer-rules check
+        working-directory: .
+        run: python3 tools/verify_apk.py cloudmerge/app/build/outputs/apk/release/app-release.apk
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: cloudmerge-test-reports
+          path: |
+            cloudmerge/app/build/reports/tests/
+            cloudmerge/app/build/reports/lint-results-debug.html
+      - uses: actions/upload-artifact@v4
+        with:
+          name: CloudMerge-apks
+          path: |
+            cloudmerge/app/build/outputs/apk/debug/*.apk
+            cloudmerge/app/build/outputs/apk/release/*.apk

@@ -1,0 +1,14 @@
+.gradle/
+build/
+**/build/
+local.properties
+.idea/
+*.iml
+.kotlin/
+captures/
+# Release keys are never committed. keystore/dev-debug.keystore is a public, development-only key.
+release.jks
+keystore.properties
+
+# Public development signing key (fixed SHA-1 so the OAuth Android client works for every debug build)
+!keystore/dev-debug.keystore
