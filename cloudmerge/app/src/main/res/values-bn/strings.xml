@@ -294,4 +294,22 @@
 
     <string name="set_developer">ডেভেলপার</string>
     <string name="set_no_ads">কোনো বিজ্ঞাপন নেই · কোনো অ্যানালিটিক্স নেই</string>
+    <!-- Own Google OAuth client -->
+    <string name="own_title">নিজের Google client (১০০ জনের সীমা নেই)</string>
+    <string name="own_off_desc">ঐচ্ছিক। rclone ও Round Sync-এর মতো নিজের Google Cloud প্রজেক্টের OAuth client ব্যবহার করুন। তখন CloudMerge-এর ১০০ জনের সীমা আপনার জন্য প্রযোজ্য নয়।</string>
+    <string name="own_on_desc">সেট করা আছে (client %1$s)। নতুন সাইন-ইনে এটি ব্যবহার করা যাবে।</string>
+    <string name="own_set_up">সেট আপ</string>
+    <string name="own_change">বদলান</string>
+    <string name="own_guide">কীভাবে বানাবেন</string>
+    <string name="own_add_with_own">নিজের Google client দিয়ে (ব্রাউজার)</string>
+    <string name="own_add_with_play">Google Play services দিয়ে (সাধারণ)</string>
+    <string name="own_dialog_desc">আপনার Google Cloud প্রজেক্টের \"Desktop app\" ধরনের OAuth client-এর Client ID ও Client secret পেস্ট করুন। এগুলো শুধু এই ফোনে এনক্রিপ্ট করে রাখা হয়।</string>
+    <string name="own_client_id">Client ID (…apps.googleusercontent.com)</string>
+    <string name="own_client_secret">Client secret</string>
+    <string name="own_waiting_title">ব্রাউজারে সাইন-ইন করুন</string>
+    <string name="own_waiting_desc">ব্রাউজারে অ্যাকাউন্ট বেছে অনুমতি দিন। পেজে \"Signed in\" দেখালে এখানে ফিরে আসুন।</string>
+    <string name="own_reopen">আবার খুলুন</string>
+    <string name="own_saved">নিজের client সংরক্ষিত হয়েছে</string>
+    <string name="own_no_browser">কোনো ওয়েব ব্রাউজার ইনস্টল করা নেই</string>
+    <string name="info_own_body">প্রত্যেক ব্যবহারকারী বিনামূল্যে নিজের Google OAuth client বানাতে পারেন। তখন Google শুধু আপনাকেই গোনে, তাই CloudMerge-এর ১০০ জনের সীমা আপনার ক্ষেত্রে খাটে না। একবারই করতে হয়, প্রায় ১০ মিনিট লাগে।\n\n১. কম্পিউটার বা ফোনের ব্রাউজারে console.cloud.google.com খুলে সাইন-ইন করুন। একটি প্রজেক্ট বানান (যেকোনো নাম)।\n\n২. APIs &amp; Services → Library → \"Google Drive API\" খুঁজুন → Enable।\n\n৩. Google Auth Platform → Branding (বা \"OAuth consent screen\") → Get started। App name: যেকোনো, যেমন My CloudMerge। Support ও contact e-mail হিসেবে নিজের ই-মেইল দিন। Audience: External। Create।\n\n৪. Data access → Add or remove scopes → \".../auth/drive\" টিক দিন → Update → Save।\n\n৫. Audience → Publish app → Confirm। (\"Testing\" অবস্থায় ৭ দিন পর সাইন-ইন বাতিল হয়। Publish করা কিন্তু যাচাই-না-করা অ্যাপ আপনার জন্য এই সীমা ছাড়াই চলে। \"verification\"-এর নোটিশ উপেক্ষা করুন: এটি শুধু ১০০ জনের বেশি ব্যবহারকারীর অ্যাপের জন্য।)\n\n৬. Clients → Create client → Application type: Desktop app → Create। Client ID ও Client secret কপি করুন।\n\n৭. CloudMerge-এ: Accounts → নিজের Google client → সেট আপ → দুটো পেস্ট করুন → Save।\n\n৮. Add account → নিজের Google client দিয়ে। ব্রাউজারে Google-এর পেজ খুলবে। অ্যাকাউন্ট বাছুন। \"Google hasn\'t verified this app\" সতর্কতা আসবে: এটা আপনার নিজের অ্যাপ, তাই Advanced → Go to … (unsafe) → Continue চাপুন। পেজে \"Signed in\" দেখালে CloudMerge-এ ফিরে আসুন।\n\nপ্রতিটি Google অ্যাকাউন্টের জন্য ধাপ ৮ আবার করুন। সবগুলো একই client ব্যবহার করতে পারে।\n\nনিরাপত্তা: CloudMerge কখনো আপনার পাসওয়ার্ড দেখে না। Client secret ও Google-এর refresh token শুধু এই ফোনে Android Keystore দিয়ে এনক্রিপ্ট করে রাখা হয় এবং শুধু Google-এর কাছে (oauth2.googleapis.com) পাঠানো হয়। অ্যাকাউন্ট সরালে তার অনুমতি বাতিল হয়। CloudMerge কখনো অন্য অ্যাপের (যেমন rclone-এর) client ব্যবহার করে না।</string>
 </resources>

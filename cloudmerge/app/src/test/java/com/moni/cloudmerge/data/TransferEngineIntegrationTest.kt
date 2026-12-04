@@ -65,7 +65,7 @@ class TransferEngineIntegrationTest {
         }
         val api = DriveApi(OkHttpClient(), tokens, server.url("/"), Backoff(maxAttempts = 2), sleeper = {})
         val settings = SettingsRepository(context)
-        val accounts = AccountRepository(db.accounts(), db.files(), db.transfers(), api, GoogleAuthManager(context, db.accounts()), settings)
+        val accounts = AccountRepository(db.accounts(), db.files(), db.transfers(), api, GoogleAuthManager(context, db.accounts(), noOwnClient()), settings)
         engine = TransferEngine(api, CloudFileRepository(api, db.files(), db.accounts()), LocalFileRepository(context), accounts,
             db.transfers(), db.chunks(), settings, FileKeyStore(context, KeystoreCipher()), Throttle(), AllocationEngine())
     }
@@ -139,3 +139,13 @@ class TransferEngineIntegrationTest {
         assertArrayEquals(src.bytes, after.bytes)
     }
 }
+
+/** An own-client auth with nothing stored: every account uses the default token path. */
+internal fun noOwnClient() = com.moni.cloudmerge.data.auth.OwnClientAuth(
+    com.moni.cloudmerge.data.auth.LoopbackOAuth(OkHttpClient()),
+    object : com.moni.cloudmerge.data.auth.SecretStore {
+        override fun read(name: String): String? = null
+        override fun write(name: String, value: String?) = Unit
+        override fun names(prefix: String) = emptyList<String>()
+    },
+)

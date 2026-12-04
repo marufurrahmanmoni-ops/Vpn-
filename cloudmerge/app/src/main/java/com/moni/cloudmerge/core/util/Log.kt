@@ -12,7 +12,10 @@ object SafeLog {
     private val patterns = listOf(
         Regex("(?i)bearer\\s+[A-Za-z0-9._\\-]+") to "Bearer <redacted>",
         Regex("ya29\\.[A-Za-z0-9._\\-]+") to "<token>",
-        Regex("(?i)(access_token|refresh_token|upload_id)=[^&\\s]+") to "$1=<redacted>",
+        Regex("(?i)(access_token|refresh_token|upload_id|code|code_verifier|client_secret)=[^&\\s]+") to "$1=<redacted>",
+        Regex("(?i)\"(access_token|refresh_token|id_token)\"\\s*:\\s*\"[^\"]*\"") to "\"$1\":\"<redacted>\"",
+        Regex("1//[A-Za-z0-9._\\-]{20,}") to "<refresh-token>",
+        Regex("GOCSPX-[A-Za-z0-9_\\-]+") to "<client-secret>",
         Regex("[A-Za-z0-9._%+\\-]+@[A-Za-z0-9.\\-]+\\.[A-Za-z]{2,}") to "<email>",
     )
 

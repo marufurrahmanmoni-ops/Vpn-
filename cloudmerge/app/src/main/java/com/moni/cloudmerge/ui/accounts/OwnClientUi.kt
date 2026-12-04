@@ -1,0 +1,117 @@
+package com.moni.cloudmerge.ui.accounts
+
+import android.content.ActivityNotFoundException
+import android.content.Context
+import android.content.Intent
+import android.net.Uri
+import android.widget.Toast
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Card
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.unit.dp
+import com.moni.cloudmerge.R
+import com.moni.cloudmerge.data.auth.OAuthClient
+
+/** Opens Google's sign-in page in the user's real browser (never a WebView). */
+fun openInBrowser(context: Context, url: String) {
+    val intent = Intent(Intent.ACTION_VIEW, Uri.parse(url)).addCategory(Intent.CATEGORY_BROWSABLE).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+    try { context.startActivity(intent) } catch (_: ActivityNotFoundException) {
+        Toast.makeText(context, R.string.own_no_browser, Toast.LENGTH_LONG).show()
+    }
+}
+
+@Composable
+fun OwnClientCard(client: OAuthClient?, onEdit: () -> Unit, onGuide: () -> Unit, onClear: () -> Unit) {
+    Card(Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(16.dp)) {
+            Text(stringResource(R.string.own_title), style = MaterialTheme.typography.titleSmall)
+            Text(
+                if (client == null) stringResource(R.string.own_off_desc)
+                else stringResource(R.string.own_on_desc, client.clientId.substringBefore('-') + "-…"),
+                style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Row(Modifier.padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                OutlinedButton(onClick = onEdit) { Text(stringResource(if (client == null) R.string.own_set_up else R.string.own_change)) }
+                TextButton(onClick = onGuide) { Text(stringResource(R.string.own_guide)) }
+                if (client != null) TextButton(onClick = onClear) { Text(stringResource(R.string.remove)) }
+            }
+        }
+    }
+}
+
+@Composable
+fun AddMethodDialog(onDismiss: () -> Unit, onPlay: () -> Unit, onOwn: () -> Unit) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.acc_add)) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                OutlinedButton(onClick = onOwn, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.own_add_with_own)) }
+                OutlinedButton(onClick = onPlay, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.own_add_with_play)) }
+            }
+        },
+        confirmButton = {},
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
+    )
+}
+
+@Composable
+fun OwnClientDialog(current: OAuthClient?, onDismiss: () -> Unit, onGuide: () -> Unit, onSave: (String, String) -> Unit) {
+    var id by remember { mutableStateOf(current?.clientId.orEmpty()) }
+    var secret by remember { mutableStateOf(current?.clientSecret.orEmpty()) }
+    val valid = runCatching { OAuthClient(id.trim(), null).looksValid }.getOrDefault(false)
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.own_title)) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(stringResource(R.string.own_dialog_desc), style = MaterialTheme.typography.bodySmall)
+                OutlinedTextField(id, { id = it }, label = { Text(stringResource(R.string.own_client_id)) }, singleLine = true,
+                    isError = id.isNotBlank() && !valid, modifier = Modifier.fillMaxWidth())
+                OutlinedTextField(secret, { secret = it }, label = { Text(stringResource(R.string.own_client_secret)) }, singleLine = true,
+                    visualTransformation = PasswordVisualTransformation(), keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
+                    modifier = Modifier.fillMaxWidth())
+                TextButton(onClick = onGuide) { Text(stringResource(R.string.own_guide)) }
+            }
+        },
+        confirmButton = { TextButton(onClick = { onSave(id, secret) }, enabled = valid) { Text(stringResource(R.string.save)) } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
+    )
+}
+
+@Composable
+fun BrowserWaitDialog(onReopen: () -> Unit, onCancel: () -> Unit) {
+    AlertDialog(
+        onDismissRequest = {},
+        title = { Text(stringResource(R.string.own_waiting_title)) },
+        text = {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                CircularProgressIndicator()
+                Text(stringResource(R.string.own_waiting_desc), style = MaterialTheme.typography.bodyMedium)
+            }
+        },
+        confirmButton = { TextButton(onClick = onReopen) { Text(stringResource(R.string.own_reopen)) } },
+        dismissButton = { TextButton(onClick = onCancel) { Text(stringResource(R.string.cancel)) } },
+    )
+}

@@ -38,6 +38,7 @@ import kotlin.coroutines.resumeWithException
 class GoogleAuthManager @Inject constructor(
     @ApplicationContext private val context: Context,
     private val accountDao: AccountDao,
+    private val own: OwnClientAuth,
 ) : TokenProvider {
 
     private data class CachedToken(val token: String, val expiresAt: Long)
@@ -88,6 +89,7 @@ class GoogleAuthManager @Inject constructor(
      */
     override suspend fun accessToken(accountId: String): String {
         cache[accountId]?.takeIf { it.expiresAt > System.currentTimeMillis() }?.let { return it.token }
+        if (own.hasCredential(accountId)) return ownToken(accountId)
         val mutex = locks.getOrPut(accountId) { Mutex() }
         return mutex.withLock {
             cache[accountId]?.takeIf { it.expiresAt > System.currentTimeMillis() }?.let { return@withLock it.token }
@@ -108,13 +110,24 @@ class GoogleAuthManager @Inject constructor(
         }
     }
 
+    /** Accounts connected with the user's own OAuth client refresh through oauth2.googleapis.com. */
+    private suspend fun ownToken(accountId: String): String = try {
+        own.accessToken(accountId).also { accountDao.setAuthState(accountId, AuthState.OK.name) }
+    } catch (e: InvalidGrantException) {
+        SafeLog.w("own-client grant rejected", e)
+        accountDao.setAuthState(accountId, AuthState.NEEDS_REAUTH.name)
+        throw ReauthRequiredException(accountId)
+    }
+
     override suspend fun invalidate(accountId: String, token: String) {
         cache.remove(accountId)
+        if (own.hasCredential(accountId)) { own.invalidate(accountId); return }
         runCatching { client.clearToken(ClearTokenRequest.builder().setToken(token).build()).await() }
     }
 
     /** Secure logout for one account: drop cached token and revoke the app's Drive grant. */
     suspend fun revoke(accountId: String) {
+        if (own.hasCredential(accountId)) { cache.remove(accountId); own.revoke(accountId); return }
         val email = accountDao.get(accountId)?.email ?: accountId
         cache.remove(accountId)?.let { runCatching { client.clearToken(ClearTokenRequest.builder().setToken(it.token).build()).await() } }
         runCatching {
@@ -122,7 +135,7 @@ class GoogleAuthManager @Inject constructor(
         }.onFailure { SafeLog.w("revoke failed", it) }
     }
 
-    fun clearMemory() = cache.clear()
+    fun clearMemory() { cache.clear(); own.clearMemory() }
 
     companion object {
         /**

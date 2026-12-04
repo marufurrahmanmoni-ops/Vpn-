@@ -65,6 +65,7 @@ import coil3.compose.AsyncImage
 import com.moni.cloudmerge.R
 import com.moni.cloudmerge.core.util.Format
 import com.moni.cloudmerge.data.auth.GoogleAuthManager
+import com.moni.cloudmerge.data.auth.OwnClientAuth
 import com.moni.cloudmerge.data.repo.AccountRepository
 import com.moni.cloudmerge.data.sync.IndexSync
 import com.moni.cloudmerge.domain.model.AuthState
@@ -84,6 +85,7 @@ import javax.inject.Inject
 sealed interface AccountsEvent {
     data class LaunchAuth(val request: IntentSenderRequest) : AccountsEvent
     data class Message(val text: UiText) : AccountsEvent
+    data class OpenBrowser(val url: String) : AccountsEvent
 }
 
 @HiltViewModel
@@ -91,7 +93,49 @@ class AccountsViewModel @Inject constructor(
     private val repo: AccountRepository,
     private val auth: GoogleAuthManager,
     private val indexSync: IndexSync,
+    private val own: OwnClientAuth,
 ) : ViewModel() {
+    val ownClient = own.client
+    /** Non-null while the browser sign-in with the user's own client is in progress. */
+    val browserSignIn = MutableStateFlow<String?>(null)
+    private var browserJob: kotlinx.coroutines.Job? = null
+
+    fun saveOwnClient(id: String, secret: String) = viewModelScope.launch {
+        runCatching { own.saveClient(id, secret) }
+            .onSuccess { _events.send(AccountsEvent.Message(UiText.Res(R.string.own_saved))) }
+            .onFailure { _events.send(AccountsEvent.Message(UiText.of(it))) }
+    }
+
+    fun clearOwnClient() = own.clearClient()
+
+    /** Sign-in in the system browser with the user's own OAuth client (loopback redirect + PKCE). */
+    fun addWithOwnClient(loginHint: String? = null) {
+        browserJob?.cancel()
+        browserJob = viewModelScope.launch {
+            val session = runCatching { own.begin(loginHint) }.getOrElse { _events.send(AccountsEvent.Message(UiText.of(it))); return@launch }
+            try {
+                browserSignIn.value = session.authorizationUrl
+                _events.send(AccountsEvent.OpenBrowser(session.authorizationUrl))
+                val tokens = session.awaitTokens()
+                busy.value = true
+                val account = repo.addAuthorized(tokens.accessToken, null)
+                own.saveCredential(account.id, session.client, tokens)
+                _events.send(AccountsEvent.Message(UiText.Res(R.string.acc_added, account.email)))
+                indexSync.syncNow()
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                _events.send(AccountsEvent.Message(UiText.Res(R.string.acc_auth_failed, e.message ?: e.javaClass.simpleName)))
+            } finally {
+                session.close()
+                browserSignIn.value = null
+                busy.value = false
+            }
+        }
+    }
+
+    fun cancelBrowserSignIn() { browserJob?.cancel(); browserSignIn.value = null }
+
     val accounts = repo.accounts.stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
     val busy = MutableStateFlow(false)
     private val _events = Channel<AccountsEvent>(Channel.BUFFERED)
@@ -104,7 +148,9 @@ class AccountsViewModel @Inject constructor(
     }
 
     fun addAccount() = start { auth.beginAddAccount() }
-    fun reconnect(account: DriveAccount) = start { auth.beginReauthorize(account.email) }
+    fun reconnect(account: DriveAccount) {
+        if (own.hasCredential(account.id)) addWithOwnClient(account.email) else start { auth.beginReauthorize(account.email) }
+    }
 
     private fun start(block: suspend () -> GoogleAuthManager.Outcome) = viewModelScope.launch {
         busy.value = true
@@ -141,12 +187,16 @@ class AccountsViewModel @Inject constructor(
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun AccountsScreen(vm: AccountsViewModel = hiltViewModel()) {
+fun AccountsScreen(onOwnClientGuide: () -> Unit = {}, vm: AccountsViewModel = hiltViewModel()) {
     val accounts by vm.accounts.collectAsState()
     val busy by vm.busy.collectAsState()
     val context = LocalContext.current
     var renameTarget by remember { mutableStateOf<DriveAccount?>(null) }
     var removeTarget by remember { mutableStateOf<DriveAccount?>(null) }
+    val ownClient by vm.ownClient.collectAsState()
+    val browserUrl by vm.browserSignIn.collectAsState()
+    var chooseMethod by remember { mutableStateOf(false) }
+    var editOwnClient by remember { mutableStateOf(false) }
     val launcher = rememberLauncherForActivityResult(ActivityResultContracts.StartIntentSenderForResult()) { vm.onAuthResult(it.resultCode, it.data) }
 
     LaunchedEffect(Unit) {
@@ -155,6 +205,7 @@ fun AccountsScreen(vm: AccountsViewModel = hiltViewModel()) {
             when (e) {
                 is AccountsEvent.LaunchAuth -> launcher.launch(e.request)
                 is AccountsEvent.Message -> Toast.makeText(context, e.text.resolve(context), Toast.LENGTH_LONG).show()
+                is AccountsEvent.OpenBrowser -> openInBrowser(context, e.url)
             }
         }
     }
@@ -166,7 +217,7 @@ fun AccountsScreen(vm: AccountsViewModel = hiltViewModel()) {
             })
         },
         floatingActionButton = {
-            ExtendedFloatingActionButton(onClick = { vm.addAccount() }, icon = { Icon(Icons.Outlined.Add, null) }, text = { Text(stringResource(R.string.acc_add)) })
+            ExtendedFloatingActionButton(onClick = { if (ownClient != null) chooseMethod = true else vm.addAccount() }, icon = { Icon(Icons.Outlined.Add, null) }, text = { Text(stringResource(R.string.acc_add)) })
         },
     ) { padding ->
         Column(Modifier.padding(padding).fillMaxSize()) {
@@ -175,6 +226,10 @@ fun AccountsScreen(vm: AccountsViewModel = hiltViewModel()) {
                 item {
                     Text(stringResource(R.string.acc_device_note), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.padding(bottom = 12.dp))
+                }
+                item {
+                    OwnClientCard(ownClient, onEdit = { editOwnClient = true }, onGuide = onOwnClientGuide, onClear = { vm.clearOwnClient() })
+                    Spacer(Modifier.height(12.dp))
                 }
                 items(accounts, key = { it.id }) { a ->
                     AccountCard(a, onReconnect = { vm.reconnect(a) }, onRename = { renameTarget = a }, onRemove = { removeTarget = a },
@@ -190,6 +245,12 @@ fun AccountsScreen(vm: AccountsViewModel = hiltViewModel()) {
             vm.rename(a, it); renameTarget = null
         }
     }
+    if (chooseMethod) AddMethodDialog(onDismiss = { chooseMethod = false },
+        onPlay = { chooseMethod = false; vm.addAccount() }, onOwn = { chooseMethod = false; vm.addWithOwnClient() })
+    if (editOwnClient) OwnClientDialog(ownClient, onDismiss = { editOwnClient = false }, onGuide = onOwnClientGuide) { id, secret ->
+        vm.saveOwnClient(id, secret); editOwnClient = false
+    }
+    browserUrl?.let { url -> BrowserWaitDialog(onReopen = { openInBrowser(context, url) }, onCancel = { vm.cancelBrowserSignIn() }) }
     removeTarget?.let { a ->
         ConfirmDialog(stringResource(R.string.remove), stringResource(R.string.acc_remove_confirm, a.email), stringResource(R.string.remove), onDismiss = { removeTarget = null }) {
             vm.remove(a); removeTarget = null
