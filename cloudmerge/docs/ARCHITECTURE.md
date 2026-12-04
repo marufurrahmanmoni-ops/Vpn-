@@ -95,10 +95,17 @@ The 256-bit file key is wrapped by a non-exportable Android Keystore key (`Keyst
 
 A periodic `BackupWorker` uses the user's constraints (Wi-Fi, charging). It walks each SAF folder and enqueues new or changed files: a file counts as changed when no `backup_records` row matches its size and modification time. It writes into a Unified path such as `CloudMerge Backup/<folder>`. It is one-way and never deletes from Drive.
 
+## Features added in 1.1.0
+
+- **Own OAuth client** (`data/auth/LoopbackOAuth.kt`, `OwnClientAuth.kt`): installed-app flow with a one-shot `ServerSocket` on 127.0.0.1, `state` check and PKCE S256. The refresh token is stored by `KeystoreSecretStore` (AES-GCM with a Keystore key, files under `noBackupFilesDir/oauth`, file names are hashes so no e-mail appears on disk). `GoogleAuthManager` uses it for accounts that have one, and Google Play services otherwise. `invalid_grant` marks the account *needs sign-in*.
+- **Sync tasks** (`domain/sync/SyncPlanner.kt`, `data/sync/SyncTasks.kt`): a pure planner compares the phone listing, the Drive listing and the last-synced baseline per path (like `rclone bisync`) and emits upload / download / trash / delete / conflict actions. Transfers go through the normal queue with origin `SYNC`; `TransferWorker` calls back so the baseline is only updated after a verified transfer. Room v2 (auto-migration) adds `sync_tasks`, `sync_state`, `sync_runs`.
+- **Files app + Wi-Fi share** (`data/serve/`): `VirtualFs` maps `/Unified Drive/...` and `/<account>/...` to Drive. `CloudDocumentsProvider` serves it to the system picker with seekable `openProxyFileDescriptor` reads; writes go to a private temp file and then the transfer queue. `WebDavServer` (class 1: OPTIONS, PROPFIND, GET/HEAD with Range, PUT, DELETE, MKCOL, MOVE) binds only to the Wi-Fi IPv4 address, uses Basic auth with a random Keystore-protected password and locks a client out after 10 failures; it runs in a `dataSync` foreground service.
+- **Other clouds** (`data/rclone/`): the unmodified rclone binary is run as a child process from `nativeLibraryDir`. Its config is encrypted by rclone (`config encryption set`) with a random password held in the Keystore and handed over only through `RCLONE_CONFIG_PASS`; other `RCLONE_*` variables are removed from the child environment. Jobs (`RcloneWorker`) stage files in the app cache and always delete them; *Copy to Unified Drive* hands the file to the verified transfer queue.
+
 ## Security
 
 - `allowBackup=false` and data extraction rules exclude everything. Cleartext traffic is disabled. TLS uses OkHttp's `RESTRICTED_TLS` / `MODERN_TLS` specs.
-- `SafeLog` redacts bearer tokens, `ya29.` tokens, `access_token`, `upload_id` and e-mail addresses. R8 strips `Log.v/d/i` in release builds. No HTTP logging interceptor is used.
+- `SafeLog` redacts bearer tokens, `ya29.` tokens, `access_token`, refresh tokens (`1//…`), client secrets (`GOCSPX-…`), OAuth `code` / `code_verifier`, `upload_id` and e-mail addresses. R8 strips `Log.v/d/i` in release builds. No HTTP logging interceptor is used.
 - App lock: a BiometricPrompt (biometric or device credential) or a PIN (PBKDF2 with 120 000 iterations, salted, the hash encrypted by Keystore, increasing lockout after 5 failures). The app locks again after a configurable time in the background (`ProcessLifecycleOwner`).
 - Permissions are limited to network, notifications, data-sync foreground service and biometric. Storage access is through SAF only, with no storage permission.
 
@@ -114,6 +121,10 @@ A periodic `BackupWorker` uses the user's constraints (Wi-Fi, charging). It walk
 | `PureLogicTest` | JVM | Unified merge, zip-slip, file names, backup planner, analyzer |
 | `RobolectricTest` | Robolectric + Room | Queue SQL (priority, schedule, pending bytes, totals with CASE), search escaping, log redaction |
 | `TransferEngineIntegrationTest` | Robolectric + Room + fake Drive server | Upload verification, corrupted upload, cross-account move/copy, temporary share removal, failed move keeps source, inbox cleanup |
-| `AppSmokeTest` | Robolectric + Compose + Hilt | App starts; all tabs, the privacy screen and About (developer) render |
+| `AppSmokeTest` | Robolectric + Compose + Hilt | App starts; all tabs, the privacy screen, About, Sync tasks, Files app & Wi-Fi share, Other clouds and the own-client card render |
+| `OwnClientAuthTest` | Robolectric + local HTTP | Loopback sign-in end to end, state mismatch, denial, PKCE, refresh/rotation, `invalid_grant`, revoke, client-ID validation, log redaction |
+| `SyncPlannerTest`, `SyncBookkeepingTest` | JVM; Robolectric + fake Drive | All directions/modes, conflicts, delete rules, adopt; baseline only after verified transfers |
+| `WebDavServerTest`, `VirtualFsTest` | Robolectric + sockets + fake Drive | WebDAV methods, Range, auth and lockout, read-only; path tree, merged folders, rename/delete/upload |
+| `RcloneClientTest` | Real rclone (host build) | Encrypted config, wrong password refused, copy with progress, list, about, rename, delete, errors |
 
-Not covered by automation: real Google sign-in, real Drive quota behaviour, WorkManager foreground execution on a device, the biometric prompt, and SAF providers from other apps.
+Not covered by automation: the Android build of rclone and real OneDrive/Dropbox/pCloud/Box/MEGA sign-ins, real Google sign-in (Play services or own client), real Drive quota behaviour, WorkManager foreground execution on a device, the biometric prompt, and SAF providers from other apps.

@@ -4,7 +4,7 @@
 <body>
 <p><a href="index.html">← CloudMerge</a></p>
 <h1>CloudMerge Privacy Policy</h1>
-<p class="muted">Last updated: 5 December 2026 · applies to CloudMerge 1.0.0 (<code>com.moni.cloudmerge</code>) · Developer: Md. Marufur Rahman Moni</p>
+<p class="muted">Last updated: 5 December 2026 · applies to CloudMerge 1.1.0 (<code>com.moni.cloudmerge</code>) · Developer: Md. Marufur Rahman Moni</p>
 <p>CloudMerge is a file manager that lets you use several Google Drive accounts together. It has <b>no server</b>. The developer receives no information about you, your accounts or your files.</p>
 <h2>What the app accesses, and why</h2>
 <table>
@@ -25,7 +25,9 @@
 </ul>
 <h2>Storage on your phone</h2>
 <ul>
-<li>Access tokens are kept in memory only and are never written to disk or logs.</li>
+<li>Google access tokens are kept in memory only and are never written to disk or logs.</li>
+<li>If you use your own Google client, its client secret and refresh tokens are stored in private no-backup storage, encrypted with an Android Keystore key, and revoked on account removal or Secure logout.</li>
+<li>Other clouds (OneDrive, Dropbox, pCloud, Box, MEGA, SFTP, FTP, WebDAV) are reached through the bundled rclone program, only between your phone and that provider. Its configuration (tokens, obscured passwords) is encrypted by rclone with a random password held by the Android Keystore. The Wi-Fi share password is stored the same way; the share is reachable only on your local network.</li>
 <li>Settings, the file-metadata index, favourites, the transfer queue and backup records stay in the app's private storage. They are excluded from Android cloud backup and device transfer.</li>
 <li>If you enable encryption, files are encrypted on the phone with AES-256-GCM before upload. The key is protected by the Android Keystore, and only a recovery key that you export can restore it.</li>
 <li>Files shared into CloudMerge from other apps are copied into private storage until uploaded, then deleted. Leftover copies are removed after 14 days.</li>

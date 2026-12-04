@@ -2,7 +2,7 @@
 
 CloudMerge is a native Android app that combines several Google Drive accounts into one **Unified Drive**. It works without a server: the app talks directly to the Google Drive API from your phone, so there is nothing to host and nothing to pay for.
 
-- **Package:** `com.moni.cloudmerge` · **Version:** 1.0.0 · **Android:** 10 (API 29) to 17 (API 37)
+- **Package:** `com.moni.cloudmerge` · **Version:** 1.1.0 · **Android:** 10 (API 29) to 17 (API 37)
 - **Stack:** Kotlin, Jetpack Compose, Material 3, MVVM with clean layers, Hilt, Room, WorkManager, Coroutines/Flow, OkHttp, Drive REST API v3, Google Identity `AuthorizationClient`, Android Keystore, Storage Access Framework
 - **Languages:** English and বাংলা (Bengali)
 
@@ -10,7 +10,7 @@ CloudMerge is a native Android app that combines several Google Drive accounts i
 
 ## Install
 
-1. Download [`apk/CloudMerge-1.0.0.apk`](apk/CloudMerge-1.0.0.apk) and check it against [`apk/SHA256SUMS.txt`](apk/SHA256SUMS.txt).
+1. Download [`apk/CloudMerge-1.1.0.apk`](apk/CloudMerge-1.1.0.apk) and check it against [`apk/SHA256SUMS.txt`](apk/SHA256SUMS.txt).
 2. Open it on your phone and allow "Install unknown apps" for your browser or file manager when asked.
 3. Do the Google Cloud setup in [docs/GOOGLE_CLOUD_SETUP.md](docs/GOOGLE_CLOUD_SETUP.md). The APK is signed with the development key in `keystore/`, whose SHA-1 is already filled in there.
 4. Open CloudMerge → **Accounts** → **Add Google account**.
@@ -63,14 +63,20 @@ To build it yourself, see [docs/BUILD.md](docs/BUILD.md).
 | | Optional AES-256-GCM encryption before upload; key wrapped by Android Keystore; exportable recovery key (PBKDF2-SHA256, 310 000 iterations) | Tested (crypto format) |
 | | HTTPS only (no cleartext), no analytics, no ads, minimal permissions, app data excluded from backups, secure logout | Built |
 | UI | 5 tabs (Home, Files, Transfers, Accounts, Settings); light, dark, AMOLED, Material You; English and Bengali | Smoke-tested |
+| Own Google client | Sign in through the browser with an OAuth client from **your own** Google Cloud project (loopback redirect on 127.0.0.1, PKCE S256), like rclone. CloudMerge's 100-user Testing limit then doesn't apply to you. The refresh token is stored on the phone, encrypted with an Android Keystore key, and is revoked on remove / secure logout | Tested (OAuth flow against a local fake Google; PKCE golden value; token refresh, rotation, `invalid_grant` → reconnect). Real Google sign-in: Built |
+| Sync tasks | Phone folder ↔ Unified Drive or one account's folder: upload-only, download-only or two-way; copy or mirror (deletes extras only when you switch it on); conflicts kept as both versions; schedule every N minutes/hours with Wi-Fi/charging conditions; run history | Tested (planner: 16 cases; bookkeeping with fake Drive) |
+| Files app | CloudMerge appears in Android's Files app and every "Open/Save" picker: Unified Drive and each account; open (seekable streaming), save (queued verified upload), new folder, rename, delete (to trash). Off while app lock is on | Built (path tree tested) |
+| Wi-Fi share | WebDAV server on the phone's Wi-Fi address only, with user name + random password (lockout after 10 wrong tries), read-only option; for computers on the same network | Tested (WebDAV protocol: PROPFIND, Range GET, PUT, MOVE, auth, lockout) |
+| Other clouds | OneDrive, Dropbox, pCloud, Box (browser sign-in), MEGA, SFTP, FTP, WebDAV/Nextcloud through the bundled, unmodified **rclone v1.76.0**: browse, download to phone, upload, new folder, delete, copy into the Unified Drive | Tested with the real rclone program on local storage (encrypted config, copy with progress, list, rename, delete, errors). **Real provider sign-ins and the Android build of rclone were not tested** (no device or provider accounts) |
 | Advanced | Shared-with-me and shared drives, starred files, speed limits, config export/import, chunk manifest recovery | Built |
 
 ### Not included, and why
 
 | Requested | Status |
 |---|---|
-| rclone compatibility | **Not feasible.** rclone needs a stored OAuth refresh token. CloudMerge deliberately stores none: Google Play services issues short-lived tokens. Files uploaded with CloudMerge are ordinary Drive files that rclone can read with its own login. Chunked and encrypted files can only be reassembled or decrypted by CloudMerge. |
-| Two-way backup / delete propagation | Not implemented. Backup is one-way and never deletes from Drive. The switch is visible but disabled. |
+| Google Drive through rclone | Not used: Google Drive is handled by CloudMerge itself. Files uploaded with CloudMerge are ordinary Drive files that rclone can read with its own login. Chunked and encrypted files can only be reassembled or decrypted by CloudMerge. |
+| x86 / x86_64 devices | rclone is built for ARM phones only, so *Other clouds* shows "not included" on x86 emulators. Everything else works. |
+| Delete propagation in **Backup** | Backup stays one-way and never deletes from Drive. Use a **Sync task** (mirror or two-way) for that. |
 | Chunking + encryption together | Not supported. A file is either chunked or encrypted. |
 | Drive → Drive move of a file larger than any single account | Not supported directly. Download it, then upload it with chunking. |
 
@@ -82,6 +88,9 @@ To build it yourself, see [docs/BUILD.md](docs/BUILD.md).
 - **Encrypted uploads restart** after an interruption instead of resuming (the encryption nonce must never be reused).
 - **Shared-in files** (Share → CloudMerge) are copied into private app storage first, then uploaded and deleted. Copies of failed uploads are removed after 14 days.
 - **API quotas.** Drive's per-user and per-project quotas apply. CloudMerge backs off and retries, but huge jobs can take time.
+- **APK size.** The bundled rclone (ARM 64-bit and 32-bit) makes the APK about 63 MB; installed, the 64-bit copy takes about 80 MB.
+- **Other clouds use rclone's own app registrations** with OneDrive, Dropbox, pCloud and Box. Those providers can change or rate-limit them; CloudMerge does not control that.
+- **Wi-Fi share is plain HTTP.** Use it only on a network you trust.
 - **Thumbnails** are loaded from Google's thumbnail links, which are short-lived.
 
 ## Project layout
@@ -94,11 +103,11 @@ cloudmerge/
 │   ├── data/        Drive client, Room, auth, repositories, transfer engine, workers, backup, sync, security
 │   ├── di/          Hilt modules
 │   └── ui/          Compose screens + ViewModels
-├── app/src/test/    unit, Robolectric, MockWebServer and end-to-end tests (57)
+├── app/src/test/    unit, Robolectric, MockWebServer and end-to-end tests (106)
 ├── app/schemas/     Room schema (generated)
 ├── docs/            documentation
 ├── keystore/        development signing key (public on purpose — see BUILD.md)
-├── tools/           Google Cloud setup helper
+├── tools/           Google Cloud setup helper, rclone build script
 └── apk/             prebuilt APK + checksum
 ```
 
