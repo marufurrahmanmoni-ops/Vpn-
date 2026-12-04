@@ -112,6 +112,8 @@ class SettingsViewModel @Inject constructor(
     fun update(f: (AppSettings) -> AppSettings) = viewModelScope.launch {
         repo.update(f)
         backup.reschedule()
+        // App lock hides the Files-app root; let the Files app re-read it.
+        com.moni.cloudmerge.data.serve.CloudDocumentsProvider.notifyRootsChanged(context)
     }
 
     fun setLanguage(tag: String) {
@@ -249,6 +251,7 @@ fun SettingsScreen(onPrivacy: () -> Unit, onOAuthInfo: () -> Unit, onSync: () ->
             // Backup
             item { SectionHeader(stringResource(R.string.sync_title)) }
             item { ListItem(headlineContent = { Text(stringResource(R.string.sync_title)) }, supportingContent = { Text(stringResource(R.string.sync_desc)) }, modifier = Modifier.clickable(onClick = onSync)) }
+            item { ListItem(headlineContent = { Text(stringResource(R.string.serve_screen_title)) }, supportingContent = { Text(stringResource(R.string.serve_screen_desc)) }, modifier = Modifier.clickable(onClick = onServe)) }
             item { SectionHeader(stringResource(R.string.set_backup)) }
             item { SwitchRow(stringResource(R.string.set_backup_enabled), null, s.backupEnabled) { v -> vm.update { it.copy(backupEnabled = v) } } }
             item { SwitchRow(stringResource(R.string.set_backup_wifi), null, s.backupWifiOnly) { v -> vm.update { it.copy(backupWifiOnly = v) } } }

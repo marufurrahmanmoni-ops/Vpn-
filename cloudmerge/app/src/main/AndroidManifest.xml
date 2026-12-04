@@ -72,6 +72,24 @@
                 tools:node="remove" />
         </provider>
 
+        <!-- Wi-Fi share (WebDAV). Started only by the user; listens on the Wi-Fi address only. -->
+        <service
+            android:name=".data.serve.ServeService"
+            android:exported="false"
+            android:foregroundServiceType="dataSync" />
+
+        <!-- CloudMerge in the system Files app and pickers. Only the system (MANAGE_DOCUMENTS) can bind it. -->
+        <provider
+            android:name=".data.serve.CloudDocumentsProvider"
+            android:authorities="${applicationId}.documents"
+            android:exported="true"
+            android:grantUriPermissions="true"
+            android:permission="android.permission.MANAGE_DOCUMENTS">
+            <intent-filter>
+                <action android:name="android.content.action.DOCUMENTS_PROVIDER" />
+            </intent-filter>
+        </provider>
+
         <provider
             android:name="androidx.core.content.FileProvider"
             android:authorities="${applicationId}.files"

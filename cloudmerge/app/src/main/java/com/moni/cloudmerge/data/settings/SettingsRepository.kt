@@ -55,6 +55,9 @@ data class AppSettings(
     val lockTimeoutSeconds: Int = 30,
     val notifyTransfers: Boolean = true,
     val onboardingDone: Boolean = false,
+    val filesAppEnabled: Boolean = true,              // show CloudMerge in the system Files app (hidden while app lock is on)
+    val webdavPort: Int = 8080,
+    val webdavReadOnly: Boolean = false,
 ) {
     val reserveBytes: Long get() = reserveMb.coerceAtLeast(0) * 1024 * 1024
     val uploadChunkBytes: Int get() = (uploadChunkMb.coerceIn(1, 64) * 4) * 256 * 1024

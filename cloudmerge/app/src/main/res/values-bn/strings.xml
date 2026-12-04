@@ -345,4 +345,28 @@
     <string name="sync_charging">শুধু চার্জে থাকলে</string>
     <string name="sync_created">সিঙ্ক টাস্ক তৈরি হয়েছে</string>
     <string name="sync_started">সিঙ্ক শুরু হয়েছে</string>
+    <!-- Files app + Wi-Fi share -->
+    <string name="serve_screen_title">Files অ্যাপ ও Wi-Fi শেয়ার</string>
+    <string name="serve_screen_desc">অন্য অ্যাপ বা একই Wi-Fi-এর কম্পিউটার থেকে ড্রাইভ খুলুন</string>
+    <string name="serve_root_summary">Unified Drive ও অ্যাকাউন্টগুলো</string>
+    <string name="serve_files_app">Files অ্যাপ</string>
+    <string name="serve_files_app_switch">Files অ্যাপে CloudMerge দেখান</string>
+    <string name="serve_files_app_desc">Unified Drive ও অ্যাকাউন্টগুলো Android-এর Files অ্যাপে এবং সব অ্যাপের open/save picker-এ দেখা যাবে। ফাইল স্ট্রিম করে খোলে; সেভ করা ফাইল ব্যাকগ্রাউন্ডে আপলোড ও যাচাই হয়। Google Docs, chunked ও এনক্রিপ্টেড ফাইল সেখানে দেখায় না।</string>
+    <string name="serve_files_app_locked">অ্যাপ লক চালু থাকলে লুকানো থাকে, যাতে Files অ্যাপ দিয়ে লক এড়ানো না যায়।</string>
+    <string name="serve_title">Wi-Fi শেয়ার (WebDAV)</string>
+    <string name="serve_starting">চালু হচ্ছে…</string>
+    <string name="serve_running">এই Wi-Fi-তে শেয়ার হচ্ছে</string>
+    <string name="serve_stopped">শেয়ার বন্ধ</string>
+    <string name="serve_start">শেয়ার শুরু</string>
+    <string name="serve_stop">বন্ধ</string>
+    <string name="serve_copy_url">ঠিকানা কপি</string>
+    <string name="serve_user_x">ইউজার নেম: %1$s</string>
+    <string name="serve_password_x">পাসওয়ার্ড: %1$s</string>
+    <string name="serve_show">দেখান</string>
+    <string name="serve_hide">লুকান</string>
+    <string name="serve_new_password">নতুন পাসওয়ার্ড</string>
+    <string name="serve_restart_note">নতুন পাসওয়ার্ড শেয়ার বন্ধ করে আবার চালু করলে কার্যকর হবে।</string>
+    <string name="serve_read_only">শুধু পড়া (আপলোড, নাম বদল বা মোছা নয়)</string>
+    <string name="serve_no_wifi">আগে Wi-Fi-তে যুক্ত হোন। CloudMerge কখনো মোবাইল ডেটায় শেয়ার করে না।</string>
+    <string name="serve_help">একই Wi-Fi-এর কম্পিউটার থেকে যেকোনো WebDAV client দিয়ে যুক্ত হোন: rclone, WinSCP, Cyberduck, Total Commander, বা Linux file manager (dav://ঠিকানা)। macOS Finder (Go → Connect to Server) শুধু পড়ার জন্য খোলে। Windows Explorer সাধারণ HTTP-তে পাসওয়ার্ড নেয় না (registry বদলাতে হয়), তাই সেখানে WinSCP বা rclone ব্যবহার করুন।\n\nআপলোড করা ফাইল transfer queue আপলোড ও যাচাই করার পরে দেখা যায়। মোছা ফাইল Drive ট্র্যাশে যায়। সংযোগটি সাধারণ HTTP: শুধু বিশ্বস্ত নেটওয়ার্কে ব্যবহার করুন। Stop চাপলে শেয়ার বন্ধ হয়; Android দিনে প্রায় ৬ ঘণ্টা পর এটি বন্ধ করে দিতে পারে।</string>
 </resources>

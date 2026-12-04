@@ -358,4 +358,28 @@
     <string name="sync_charging">Only while charging</string>
     <string name="sync_created">Sync task created</string>
     <string name="sync_started">Sync started</string>
+    <!-- Files app + Wi-Fi share -->
+    <string name="serve_screen_title">Files app &amp; Wi-Fi share</string>
+    <string name="serve_screen_desc">Open your drives from other apps, or from a computer on the same Wi-Fi</string>
+    <string name="serve_root_summary">Unified Drive and accounts</string>
+    <string name="serve_files_app">Files app</string>
+    <string name="serve_files_app_switch">Show CloudMerge in the Files app</string>
+    <string name="serve_files_app_desc">Your Unified Drive and accounts appear in Android\'s Files app and in every app\'s open/save picker. Files open by streaming; saved files are uploaded and verified in the background. Google Docs, chunked and encrypted files are not shown there.</string>
+    <string name="serve_files_app_locked">Hidden while app lock is on, so the Files app can\'t bypass the lock.</string>
+    <string name="serve_title">Wi-Fi share (WebDAV)</string>
+    <string name="serve_starting">Starting…</string>
+    <string name="serve_running">Sharing on this Wi-Fi</string>
+    <string name="serve_stopped">Not sharing</string>
+    <string name="serve_start">Start sharing</string>
+    <string name="serve_stop">Stop</string>
+    <string name="serve_copy_url">Copy address</string>
+    <string name="serve_user_x">User name: %1$s</string>
+    <string name="serve_password_x">Password: %1$s</string>
+    <string name="serve_show">Show</string>
+    <string name="serve_hide">Hide</string>
+    <string name="serve_new_password">New password</string>
+    <string name="serve_restart_note">A new password applies after you stop and start sharing.</string>
+    <string name="serve_read_only">Read-only (no uploads, renames or deletions)</string>
+    <string name="serve_no_wifi">Connect to Wi-Fi first. CloudMerge never shares over mobile data.</string>
+    <string name="serve_help">Connect from a computer on the same Wi-Fi with any WebDAV client: rclone, WinSCP, Cyberduck, Total Commander, or the Linux file manager (dav://address). macOS Finder (Go → Connect to Server) opens it read-only. Windows Explorer refuses passwords over plain HTTP unless you change a registry setting, so use WinSCP or rclone there.\n\nUploads appear after the transfer queue has uploaded and verified them. Deleted files go to Drive trash. The connection is plain HTTP: use it only on a network you trust. Sharing stops when you tap Stop, and Android may stop it after about 6 hours a day.</string>
 </resources>
