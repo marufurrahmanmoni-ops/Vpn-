@@ -1,0 +1,310 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">CloudMerge</string>
+
+    <!-- Navigation -->
+    <string name="nav_home">Home</string>
+    <string name="nav_files">Files</string>
+    <string name="nav_transfers">Transfers</string>
+    <string name="nav_accounts">Accounts</string>
+    <string name="nav_settings">Settings</string>
+
+    <!-- Common -->
+    <string name="ok">OK</string>
+    <string name="cancel">Cancel</string>
+    <string name="save">Save</string>
+    <string name="delete">Delete</string>
+    <string name="remove">Remove</string>
+    <string name="rename">Rename</string>
+    <string name="retry">Retry</string>
+    <string name="close">Close</string>
+    <string name="create">Create</string>
+    <string name="name">Name</string>
+    <string name="more">More</string>
+    <string name="back">Back</string>
+    <string name="search">Search</string>
+    <string name="refresh">Refresh</string>
+    <string name="loading">Loading…</string>
+    <string name="error_generic">Something went wrong: %1$s</string>
+    <string name="offline_cached">Offline – showing cached data</string>
+    <string name="empty_folder">This folder is empty</string>
+    <string name="unknown">Unknown</string>
+    <string name="done">Done</string>
+
+    <!-- Home -->
+    <string name="home_combined_storage">Combined storage</string>
+    <string name="home_used_of">%1$s used of %2$s</string>
+    <string name="home_available">Available</string>
+    <string name="home_used">Used</string>
+    <string name="home_total">Total</string>
+    <string name="home_accounts_connected">%1$d accounts connected</string>
+    <string name="home_upload">Upload</string>
+    <string name="home_download">Download</string>
+    <string name="home_drive_to_drive">Drive to Drive</string>
+    <string name="home_analyzer">Analyzer</string>
+    <string name="home_recent">Recent files</string>
+    <string name="home_active_transfers">Active transfers</string>
+    <string name="home_no_accounts_title">Connect your first Google Drive</string>
+    <string name="home_no_accounts_body">CloudMerge combines the free space of all your Google Drive accounts into one virtual drive. Your files stay in your own accounts.</string>
+    <string name="home_add_account">Add Google account</string>
+    <string name="home_quota_note">Combined capacity is the sum of your accounts. Google\'s per-account quota does not change.</string>
+    <string name="home_stats">Transfer statistics</string>
+    <string name="home_uploaded">Uploaded</string>
+    <string name="home_downloaded">Downloaded</string>
+
+    <!-- Files -->
+    <string name="files_unified">Unified Drive</string>
+    <string name="files_local">On this phone</string>
+    <string name="files_add_local_folder">Add a phone folder</string>
+    <string name="files_starred">Starred</string>
+    <string name="files_shared_with_me">Shared with me</string>
+    <string name="files_recent">Recent</string>
+    <string name="files_trash">Trash</string>
+    <string name="files_favorites">Favourites</string>
+    <string name="files_bookmarks">Bookmarks</string>
+    <string name="files_shared_drives">Shared drives</string>
+    <string name="files_new_folder">New folder</string>
+    <string name="files_upload_here">Upload files here</string>
+    <string name="files_copy">Copy</string>
+    <string name="files_cut">Cut</string>
+    <string name="files_paste">Paste here</string>
+    <string name="files_paste_n">Paste %1$d item(s) here</string>
+    <string name="files_move_to_trash">Move to trash</string>
+    <string name="files_restore">Restore</string>
+    <string name="files_delete_forever">Delete forever</string>
+    <string name="files_delete_confirm">Delete %1$d item(s)? Drive items go to the Drive trash and can be restored.</string>
+    <string name="files_delete_forever_confirm">Permanently delete %1$d item(s)? This cannot be undone.</string>
+    <string name="files_properties">Properties</string>
+    <string name="files_share">Share</string>
+    <string name="files_share_link">Copy sharing link</string>
+    <string name="files_link_copied">Link copied</string>
+    <string name="files_qr">Show QR code</string>
+    <string name="files_permissions">Manage access</string>
+    <string name="files_open_with">Open with…</string>
+    <string name="files_download">Download to phone</string>
+    <string name="files_transfer_to">Copy to another account</string>
+    <string name="files_move_to">Move to another account</string>
+    <string name="files_favorite">Add to favourites</string>
+    <string name="files_unfavorite">Remove from favourites</string>
+    <string name="files_bookmark">Bookmark folder</string>
+    <string name="files_star">Star</string>
+    <string name="files_unstar">Unstar</string>
+    <string name="files_select_all">Select all</string>
+    <string name="files_selected">%1$d selected</string>
+    <string name="files_sort">Sort</string>
+    <string name="files_sort_name">Name</string>
+    <string name="files_sort_size">Size</string>
+    <string name="files_sort_date">Date</string>
+    <string name="files_sort_type">Type</string>
+    <string name="files_ascending">Ascending</string>
+    <string name="files_grid">Grid view</string>
+    <string name="files_list">List view</string>
+    <string name="files_show_hidden">Show hidden files</string>
+    <string name="files_zip">Compress to ZIP</string>
+    <string name="files_unzip">Extract here</string>
+    <string name="files_zip_name">ZIP file name</string>
+    <string name="files_search_hint">Search all accounts</string>
+    <string name="files_conflict">Same name exists in another account</string>
+    <string name="files_chunked_badge">CloudMerge chunked file – open it with CloudMerge</string>
+    <string name="files_encrypted_badge">Encrypted by CloudMerge</string>
+    <string name="files_queued">%1$d transfer(s) queued</string>
+    <string name="files_empty_trash">Empty trash</string>
+    <string name="files_pick_account">Upload to which account?</string>
+    <string name="files_auto_account">Automatic (allocation policy)</string>
+    <string name="files_choose_destination">Choose destination</string>
+    <string name="files_destination_root">My Drive (root)</string>
+    <string name="files_pick_phone_folder">Pick a phone folder</string>
+    <string name="files_no_local_roots">No phone folders yet. Add one to browse it here.</string>
+    <string name="files_schedule">Schedule for later</string>
+    <string name="files_schedule_in">Start in %1$d minutes</string>
+    <string name="files_chunk_upload">Upload as chunked file (split across accounts)</string>
+    <string name="files_modified">Modified</string>
+    <string name="files_size">Size</string>
+    <string name="files_type">Type</string>
+    <string name="files_account">Account</string>
+    <string name="files_location">Location</string>
+    <string name="files_md5">MD5</string>
+    <string name="files_role_reader">Viewer</string>
+    <string name="files_role_commenter">Commenter</string>
+    <string name="files_role_writer">Editor</string>
+    <string name="files_add_person">Add person (e-mail)</string>
+    <string name="files_notify">Notify by e-mail</string>
+    <string name="files_anyone_link">Anyone with the link</string>
+    <string name="files_recover_chunked">Recover chunked files</string>
+    <string name="files_recovered">%1$d manifest(s) recovered</string>
+
+    <!-- Transfers -->
+    <string name="tr_active">Active</string>
+    <string name="tr_pending">Pending</string>
+    <string name="tr_completed">Completed</string>
+    <string name="tr_failed">Failed</string>
+    <string name="tr_pause">Pause</string>
+    <string name="tr_resume">Resume</string>
+    <string name="tr_cancel">Cancel</string>
+    <string name="tr_retry">Retry</string>
+    <string name="tr_clear_finished">Clear finished</string>
+    <string name="tr_empty">No transfers here</string>
+    <string name="tr_eta">%1$s left</string>
+    <string name="tr_status_QUEUED">Queued</string>
+    <string name="tr_status_RUNNING">Running</string>
+    <string name="tr_status_PAUSED">Paused</string>
+    <string name="tr_status_COMPLETED">Completed</string>
+    <string name="tr_status_FAILED">Failed</string>
+    <string name="tr_status_CANCELLED">Cancelled</string>
+    <string name="tr_status_WAITING">Waiting for network</string>
+    <string name="tr_scheduled">Scheduled: %1$s</string>
+    <string name="tr_move">Move</string>
+    <string name="tr_copy">Copy</string>
+
+    <!-- Accounts -->
+    <string name="acc_title">Google accounts</string>
+    <string name="acc_add">Add account</string>
+    <string name="acc_reconnect">Reconnect</string>
+    <string name="acc_remove_confirm">Remove %1$s from CloudMerge? Files in Google Drive are not deleted. App access is revoked.</string>
+    <string name="acc_needs_reauth">Sign-in required</string>
+    <string name="acc_ok">Connected</string>
+    <string name="acc_error">Error</string>
+    <string name="acc_preferred">Preferred account</string>
+    <string name="acc_set_preferred">Set as preferred</string>
+    <string name="acc_exclude">Exclude from unified drive</string>
+    <string name="acc_include">Include in unified drive</string>
+    <string name="acc_unlimited">Unlimited</string>
+    <string name="acc_free">%1$s free</string>
+    <string name="acc_sync_index">Update file index</string>
+    <string name="acc_device_note">Accounts must be added to this phone (Settings › Accounts) to appear in Google\'s account chooser. There is no limit in CloudMerge.</string>
+    <string name="acc_auth_failed">Google sign-in failed: %1$s</string>
+    <string name="acc_added">%1$s connected</string>
+
+    <!-- Settings -->
+    <string name="set_appearance">Appearance</string>
+    <string name="set_theme">Theme</string>
+    <string name="set_theme_system">System</string>
+    <string name="set_theme_light">Light</string>
+    <string name="set_theme_dark">Dark</string>
+    <string name="set_theme_amoled">AMOLED black</string>
+    <string name="set_dynamic">Dynamic colours</string>
+    <string name="set_language">Language</string>
+    <string name="set_language_system">System default</string>
+    <string name="set_storage">Unified storage</string>
+    <string name="set_policy">Allocation policy</string>
+    <string name="policy_MOST_FREE">Most free space</string>
+    <string name="policy_LEAST_USED">Least used space</string>
+    <string name="policy_ROUND_ROBIN">Round robin</string>
+    <string name="policy_PREFERRED">Preferred account</string>
+    <string name="policy_MANUAL">Manual selection</string>
+    <string name="set_reserve">Keep free in every account: %1$s</string>
+    <string name="set_type_rules">Allocation rules by file type</string>
+    <string name="set_chunking">Large-file chunking</string>
+    <string name="set_chunking_desc">Split files bigger than any single account across accounts. Chunked files can only be opened with CloudMerge.</string>
+    <string name="set_chunk_size">Chunk size: %1$s</string>
+    <string name="set_transfers">Transfers</string>
+    <string name="set_concurrency">Parallel transfers: %1$d</string>
+    <string name="set_wifi_only">Wi-Fi only</string>
+    <string name="set_speed_limit">Speed limit: %1$s</string>
+    <string name="set_unlimited">Unlimited</string>
+    <string name="set_server_copy">Fast server-side copy between accounts</string>
+    <string name="set_server_copy_desc">Temporarily shares a file (view-only, no e-mail) with your other account so Google copies it directly, then removes the share.</string>
+    <string name="set_move_trash">Moved originals go to Drive trash</string>
+    <string name="set_notify">Transfer notifications</string>
+    <string name="set_backup">Backup &amp; sync</string>
+    <string name="set_backup_enabled">Automatic backup</string>
+    <string name="set_backup_wifi">Back up on Wi-Fi only</string>
+    <string name="set_backup_charging">Back up only while charging</string>
+    <string name="set_backup_interval">Every %1$d hours</string>
+    <string name="set_backup_folders">Backed-up folders</string>
+    <string name="set_backup_add">Add folder</string>
+    <string name="set_backup_now">Back up now</string>
+    <string name="set_backup_photos">Photos</string>
+    <string name="set_backup_videos">Videos</string>
+    <string name="set_backup_docs">Documents</string>
+    <string name="set_backup_other">Other files</string>
+    <string name="set_backup_deletes">Propagate deletions</string>
+    <string name="set_backup_deletes_desc">Not available in this version. Backup is one-way: deleting a file on the phone never deletes it from Drive.</string>
+    <string name="set_backup_history">Backup history</string>
+    <string name="set_backup_restore">Restore a backup folder to the phone</string>
+    <string name="set_security">Security &amp; privacy</string>
+    <string name="set_app_lock">App lock (biometric / PIN)</string>
+    <string name="set_set_pin">Set PIN</string>
+    <string name="set_pin_hint">PIN (4–12 digits)</string>
+    <string name="set_encrypt">Encrypt new uploads (AES-256-GCM)</string>
+    <string name="set_encrypt_desc">Files are encrypted on this phone before upload. Encrypted files can only be opened with CloudMerge and your key.</string>
+    <string name="set_export_key">Export recovery key</string>
+    <string name="set_import_key">Import recovery key</string>
+    <string name="set_passphrase">Passphrase (min. 10 characters)</string>
+    <string name="set_recovery_key">Recovery key</string>
+    <string name="set_logout_all">Secure logout (remove all accounts &amp; data)</string>
+    <string name="set_logout_confirm">Revoke access for every account and erase all local CloudMerge data on this phone? Your Drive files are not deleted.</string>
+    <string name="set_privacy_policy">Privacy policy</string>
+    <string name="set_config">Configuration</string>
+    <string name="set_export_config">Export configuration</string>
+    <string name="set_import_config">Import configuration</string>
+    <string name="set_config_imported">Configuration imported</string>
+    <string name="set_about">About</string>
+    <string name="set_version">Version %1$s</string>
+    <string name="set_oauth_info">Google OAuth &amp; Drive scope</string>
+
+    <!-- Lock -->
+    <string name="lock_title">CloudMerge is locked</string>
+    <string name="lock_unlock">Unlock</string>
+    <string name="lock_wrong_pin">Wrong PIN</string>
+    <string name="lock_biometric_title">Unlock CloudMerge</string>
+
+    <!-- Analyzer -->
+    <string name="an_title">Storage analyzer</string>
+    <string name="an_by_type">Usage by file type</string>
+    <string name="an_per_account">Usage per account</string>
+    <string name="an_largest">Largest files</string>
+    <string name="an_duplicates">Duplicate files</string>
+    <string name="an_empty_folders">Empty folders</string>
+    <string name="an_reclaimable">Reclaimable</string>
+    <string name="an_recommendations">Recommendations</string>
+    <string name="an_rec_duplicates">%1$d duplicate groups – review to free %2$s</string>
+    <string name="an_rec_trash">Trash holds %1$s – empty it to reclaim space</string>
+    <string name="an_rec_large">%1$d files over 500 MB (%2$s) – review</string>
+    <string name="an_rec_empty">%1$d empty folders</string>
+    <string name="an_rec_full">%1$s is %2$s full</string>
+    <string name="an_never_deletes">Recommendations only – CloudMerge never deletes anything automatically.</string>
+    <string name="an_index_hint">Analysis uses the local file index. Index status: %1$d of %2$d accounts indexed.</string>
+    <string name="an_build_index">Build / update index</string>
+    <string name="an_balance">Balance storage between accounts</string>
+    <string name="an_balance_plan">%1$d moves (%2$s) would even out usage. Start?</string>
+    <string name="an_balance_none">Accounts are already balanced</string>
+    <string name="an_cross_account">across accounts</string>
+
+    <!-- Viewer -->
+    <string name="viewer_preparing">Preparing preview…</string>
+    <string name="viewer_unsupported">No preview for this file type</string>
+    <string name="viewer_page">Page %1$d of %2$d</string>
+    <string name="viewer_truncated">Showing the first 1 MB</string>
+
+    <!-- Notifications -->
+    <string name="channel_transfers">Transfers in progress</string>
+    <string name="channel_transfers_done">Finished transfers</string>
+    <string name="notif_transfers_title">CloudMerge transfers</string>
+    <string name="notif_done_title">Transfers finished</string>
+    <string name="notif_done_text">%1$d completed, %2$d failed</string>
+
+    <!-- Share target -->
+    <string name="share_upload_title">Upload %1$d shared file(s)</string>
+
+    <string name="lock_pin_hint">Enter PIN</string>
+    <string name="lock_use_biometric">Use fingerprint / face / screen lock</string>
+    <string name="lock_wait">Too many attempts. Try again in %1$d s</string>
+    <string name="info_privacy_body">CloudMerge has no server. It never collects analytics, shows no ads and sends nothing to any third party.\n\n• Your files travel only between this phone and Google Drive (googleapis.com) over HTTPS.\n• Google sign-in uses Google\'s official authorization screen. CloudMerge never sees or stores your Google password.\n• Access tokens are kept only in memory and are never written to logs. Settings, the file index and the transfer queue stay in app-private storage, which is excluded from Android backup.\n• Optional file encryption (AES-256-GCM) happens on this phone. The key is protected by the Android Keystore. Only a recovery key you export can restore it.\n• Remove an account, or use Secure logout, to revoke CloudMerge\'s access with Google and erase local data. Your Drive files are never deleted by logout.\n• You can also revoke access at any time from myaccount.google.com → Security → Third-party connections.</string>
+    <string name="info_oauth_body">CloudMerge asks Google for the “See, edit, create and delete all of your Google Drive files” scope (drive). It needs this scope to list, copy and move existing files between your accounts.\n\nGoogle classes this as a restricted scope:\n• Personal builds work in “Testing” mode for up to 100 test users that you add in Google Cloud Console. Google may ask those users to sign in again after about 7 days.\n• A public release on Google Play requires OAuth app verification and an annual CASA security assessment. CloudMerge does not and cannot bypass this.\n\nAccounts must be added to this phone (Settings → Accounts). CloudMerge never asks for a password. Each account sees an official Google consent screen.\n\nSee docs/GOOGLE_CLOUD_SETUP.md for creating your own OAuth client.</string>
+
+    <string name="msg_bookmarked">Bookmarked</string>
+    <string name="msg_zip_created">ZIP created</string>
+    <string name="msg_extracted">%1$d entries extracted</string>
+    <string name="msg_sign_in_cancelled">Sign-in cancelled</string>
+    <string name="msg_backup_started">Backup started</string>
+    <string name="msg_key_imported">Recovery key imported</string>
+    <string name="msg_exported">Exported</string>
+
+    <string name="files_shared_badge">Shared</string>
+    <string name="tr_chunked">Chunked</string>
+
+    <string name="set_developer">Developer</string>
+    <string name="developer_name" translatable="false">Md. Marufur Rahman Moni</string>
+    <string name="set_no_ads">no ads · no analytics</string>
+</resources>

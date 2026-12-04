@@ -1,0 +1,143 @@
+package com.moni.cloudmerge.data.auth
+
+import android.accounts.Account
+import android.app.PendingIntent
+import android.content.Context
+import android.content.Intent
+import com.google.android.gms.auth.api.identity.AuthorizationRequest
+import com.google.android.gms.auth.api.identity.AuthorizationResult
+import com.google.android.gms.auth.api.identity.ClearTokenRequest
+import com.google.android.gms.auth.api.identity.Identity
+import com.google.android.gms.auth.api.identity.RevokeAccessRequest
+import com.google.android.gms.common.api.Scope
+import com.google.android.gms.tasks.Task
+import com.moni.cloudmerge.core.util.SafeLog
+import com.moni.cloudmerge.data.db.AccountDao
+import com.moni.cloudmerge.data.drive.ReauthRequiredException
+import com.moni.cloudmerge.data.drive.TokenProvider
+import com.moni.cloudmerge.domain.model.AuthState
+import dagger.hilt.android.qualifiers.ApplicationContext
+import kotlinx.coroutines.suspendCancellableCoroutine
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import java.util.concurrent.ConcurrentHashMap
+import javax.inject.Inject
+import javax.inject.Singleton
+import kotlin.coroutines.resume
+import kotlin.coroutines.resumeWithException
+
+/**
+ * Google OAuth 2.0 through Google Play services' AuthorizationClient (the officially supported
+ * Android flow; no client secret, no password, no backend). The app never sees a password and
+ * never stores a refresh token: Play services keeps the grant and hands out short-lived access
+ * tokens, which are cached in memory only.
+ *
+ * Accounts must exist on the device (Settings > Accounts) for the chooser to offer them.
+ */
+@Singleton
+class GoogleAuthManager @Inject constructor(
+    @ApplicationContext private val context: Context,
+    private val accountDao: AccountDao,
+) : TokenProvider {
+
+    private data class CachedToken(val token: String, val expiresAt: Long)
+
+    private val cache = ConcurrentHashMap<String, CachedToken>()
+    private val locks = ConcurrentHashMap<String, Mutex>()
+    private val client get() = Identity.getAuthorizationClient(context)
+
+    sealed interface Outcome {
+        data class Authorized(val accessToken: String, val email: String?) : Outcome
+        /** The user must interact (choose account / consent): launch with an IntentSender launcher. */
+        data class NeedsUi(val pendingIntent: PendingIntent) : Outcome
+    }
+
+    private fun request(email: String?, selectAccount: Boolean): AuthorizationRequest =
+        AuthorizationRequest.builder()
+            .setRequestedScopes(SCOPES)
+            .apply {
+                email?.let { setAccount(Account(it, "com.google")) }
+                if (selectAccount) setPrompt(AuthorizationRequest.Prompt.SELECT_ACCOUNT)
+            }
+            .build()
+
+    /** Starts adding a new account: always shows the account chooser so a different account can be picked. */
+    suspend fun beginAddAccount(): Outcome = toOutcome(client.authorize(request(email = null, selectAccount = true)).await())
+
+    /** Starts re-authorization for a known account (shows consent if needed). */
+    suspend fun beginReauthorize(email: String): Outcome = toOutcome(client.authorize(request(email, selectAccount = false)).await())
+
+    /** Completes a flow after the IntentSender returned. */
+    fun completeFromIntent(data: Intent?): Outcome.Authorized {
+        val result = client.getAuthorizationResultFromIntent(data)
+        val token = result.accessToken ?: error("Google returned no access token")
+        return Outcome.Authorized(token, result.toGoogleSignInAccount()?.email)
+    }
+
+    fun remember(accountId: String, token: String) {
+        cache[accountId] = CachedToken(token, System.currentTimeMillis() + TOKEN_TTL_MS)
+    }
+
+    private fun toOutcome(r: AuthorizationResult): Outcome =
+        if (r.hasResolution()) Outcome.NeedsUi(r.pendingIntent!!)
+        else Outcome.Authorized(r.accessToken ?: error("no access token"), r.toGoogleSignInAccount()?.email)
+
+    /**
+     * Silent token for background work. When Google needs user interaction (consent revoked,
+     * password changed, account removed from device) the account is marked NEEDS_REAUTH.
+     */
+    override suspend fun accessToken(accountId: String): String {
+        cache[accountId]?.takeIf { it.expiresAt > System.currentTimeMillis() }?.let { return it.token }
+        val mutex = locks.getOrPut(accountId) { Mutex() }
+        return mutex.withLock {
+            cache[accountId]?.takeIf { it.expiresAt > System.currentTimeMillis() }?.let { return@withLock it.token }
+            val email = accountDao.get(accountId)?.email ?: accountId
+            val result = try {
+                client.authorize(request(email, selectAccount = false)).await()
+            } catch (e: Exception) {
+                SafeLog.w("silent authorization failed", e)
+                throw java.io.IOException("Google authorization unavailable: ${e.javaClass.simpleName}", e)
+            }
+            if (result.hasResolution() || result.accessToken == null) {
+                accountDao.setAuthState(accountId, AuthState.NEEDS_REAUTH.name)
+                throw ReauthRequiredException(accountId)
+            }
+            accountDao.setAuthState(accountId, AuthState.OK.name)
+            remember(accountId, result.accessToken!!)
+            result.accessToken!!
+        }
+    }
+
+    override suspend fun invalidate(accountId: String, token: String) {
+        cache.remove(accountId)
+        runCatching { client.clearToken(ClearTokenRequest.builder().setToken(token).build()).await() }
+    }
+
+    /** Secure logout for one account: drop cached token and revoke the app's Drive grant. */
+    suspend fun revoke(accountId: String) {
+        val email = accountDao.get(accountId)?.email ?: accountId
+        cache.remove(accountId)?.let { runCatching { client.clearToken(ClearTokenRequest.builder().setToken(it.token).build()).await() } }
+        runCatching {
+            client.revokeAccess(RevokeAccessRequest.builder().setAccount(Account(email, "com.google")).setScopes(SCOPES).build()).await()
+        }.onFailure { SafeLog.w("revoke failed", it) }
+    }
+
+    fun clearMemory() = cache.clear()
+
+    companion object {
+        /**
+         * Full Drive access is required to browse, move and copy existing files. It is a *restricted*
+         * scope: public distribution needs Google OAuth verification + a security assessment.
+         * See docs/GOOGLE_CLOUD_SETUP.md.
+         */
+        const val DRIVE_SCOPE = "https://www.googleapis.com/auth/drive"
+        val SCOPES = listOf(Scope(DRIVE_SCOPE), Scope("email"), Scope("profile"))
+        private const val TOKEN_TTL_MS = 45 * 60 * 1000L // Google access tokens live ~60 min
+    }
+}
+
+suspend fun <T> Task<T>.await(): T = suspendCancellableCoroutine { cont ->
+    addOnSuccessListener { cont.resume(it) }
+    addOnFailureListener { cont.resumeWithException(it) }
+    addOnCanceledListener { cont.cancel() }
+}

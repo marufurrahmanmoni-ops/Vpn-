@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CloudMerge – Privacy Policy</title><link rel="stylesheet" href="style.css"></head>
+<body>
+<p><a href="index.html">← CloudMerge</a></p>
+<h1>CloudMerge Privacy Policy</h1>
+<p class="muted">Last updated: 5 December 2026 · applies to CloudMerge 1.0.0 (<code>com.moni.cloudmerge</code>) · Developer: Md. Marufur Rahman Moni</p>
+<p>CloudMerge is a file manager that lets you use several Google Drive accounts together. It has <b>no server</b>. The developer receives no information about you, your accounts or your files.</p>
+<h2>What the app accesses, and why</h2>
+<table>
+<tr><th>Data</th><th>Why</th><th>Where it goes</th></tr>
+<tr><td>Google Drive files and metadata (scope <code>https://www.googleapis.com/auth/drive</code>)</td><td>To list, open, upload, download, copy, move, share, trash and analyse the files you choose, across your accounts</td><td>Only between your phone and Google's servers (googleapis.com) over HTTPS</td></tr>
+<tr><td>Your Google account e-mail, name and photo (scopes <code>email</code>, <code>profile</code>)</td><td>To label your connected accounts</td><td>Stored on your phone only</td></tr>
+<tr><td>Files and folders you pick on your phone</td><td>To upload, back up, download into or zip/unzip them</td><td>Read or written on your phone; uploaded only to your own Drive accounts</td></tr>
+<tr><td>Biometric / screen-lock result</td><td>To unlock the app, if you enable app lock</td><td>Handled by Android; CloudMerge only receives "success"</td></tr>
+</table>
+<p>CloudMerge's use and transfer of information received from Google APIs follows the <a href="https://developers.google.com/terms/api-services-user-data-policy">Google API Services User Data Policy</a>, including the Limited Use requirements.</p>
+<h2>What the app does not do</h2>
+<ul>
+<li>It never asks for, sees or stores your Google password. Sign-in uses Google's own authorization screen.</li>
+<li>It does not use analytics, advertising, crash reporting or tracking SDKs, and it sells or shares no data.</li>
+<li>It does not send your data to any third party or to the developer.</li>
+<li>It does not use Google user data to develop or train AI/ML models.</li>
+<li>It does not read files on your phone that you have not picked.</li>
+</ul>
+<h2>Storage on your phone</h2>
+<ul>
+<li>Access tokens are kept in memory only and are never written to disk or logs.</li>
+<li>Settings, the file-metadata index, favourites, the transfer queue and backup records stay in the app's private storage. They are excluded from Android cloud backup and device transfer.</li>
+<li>If you enable encryption, files are encrypted on the phone with AES-256-GCM before upload. The key is protected by the Android Keystore, and only a recovery key that you export can restore it.</li>
+<li>Files shared into CloudMerge from other apps are copied into private storage until uploaded, then deleted. Leftover copies are removed after 14 days.</li>
+</ul>
+<h2>Sharing you initiate</h2>
+<p>If you create a share link or add a person to a file, Google Drive makes that change because you asked for it. When CloudMerge copies a file between two of <b>your</b> accounts, it may briefly share the file read-only with your other account, without an e-mail, and removes that share as soon as the copy is done.</p>
+<h2>Your control</h2>
+<ul>
+<li>Remove an account in CloudMerge to revoke its access with Google and delete its local data.</li>
+<li>Settings → Secure logout revokes all accounts and erases all CloudMerge data on the phone. Your Drive files are not deleted.</li>
+<li>You can also revoke access at <a href="https://myaccount.google.com/connections">myaccount.google.com/connections</a>.</li>
+<li>Uninstalling the app deletes all local data.</li>
+</ul>
+<h2>Children</h2>
+<p>CloudMerge is not directed at children under 13.</p>
+<h2>Changes</h2>
+<p>Changes to this policy will be published on this page with a new date.</p>
+<h2>Contact</h2>
+<p>Md. Marufur Rahman Moni · <a href="https://github.com/marufurrahmanmoni-ops/Vpn-/issues">GitHub issues</a></p>
+</body></html>

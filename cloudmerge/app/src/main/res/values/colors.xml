@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="cm_background">#FFF8F9FC</color>
+    <color name="cm_brand">#FF2457D6</color>
+    <color name="cm_brand_dark">#FF0F2A6B</color>
+    <color name="cm_white">#FFFFFFFF</color>
+</resources>
