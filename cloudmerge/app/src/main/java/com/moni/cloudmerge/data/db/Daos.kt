@@ -266,3 +266,48 @@ interface BackupDao {
     @Query("SELECT * FROM backup_runs ORDER BY startedAt DESC LIMIT 100")
     fun observeRuns(): Flow<List<BackupRunEntity>>
 }
+
+@Dao
+interface SyncDao {
+    @Query("SELECT * FROM sync_tasks ORDER BY id")
+    fun observeTasks(): Flow<List<SyncTaskEntity>>
+
+    @Query("SELECT * FROM sync_tasks ORDER BY id")
+    suspend fun tasks(): List<SyncTaskEntity>
+
+    @Query("SELECT * FROM sync_tasks WHERE id = :id")
+    suspend fun task(id: Long): SyncTaskEntity?
+
+    @Insert
+    suspend fun insertTask(t: SyncTaskEntity): Long
+
+    @Upsert
+    suspend fun updateTask(t: SyncTaskEntity)
+
+    @Query("DELETE FROM sync_tasks WHERE id = :id")
+    suspend fun deleteTask(id: Long)
+
+    @Query("SELECT * FROM sync_state WHERE taskId = :taskId")
+    suspend fun states(taskId: Long): List<SyncStateEntity>
+
+    @Query("SELECT * FROM sync_state WHERE pendingTransferId = :transferId")
+    suspend fun stateByTransfer(transferId: Long): SyncStateEntity?
+
+    @Upsert
+    suspend fun upsertState(s: SyncStateEntity)
+
+    @Query("DELETE FROM sync_state WHERE taskId = :taskId AND path = :path")
+    suspend fun deleteState(taskId: Long, path: String)
+
+    @Query("DELETE FROM sync_state WHERE taskId = :taskId")
+    suspend fun deleteStates(taskId: Long)
+
+    @Insert
+    suspend fun insertRun(r: SyncRunEntity)
+
+    @Query("SELECT * FROM sync_runs ORDER BY startedAt DESC LIMIT 100")
+    fun observeRuns(): Flow<List<SyncRunEntity>>
+
+    @Query("DELETE FROM sync_runs WHERE taskId = :taskId")
+    suspend fun deleteRuns(taskId: Long)
+}

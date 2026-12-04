@@ -129,11 +129,12 @@ fun AppRoot(vm: RootViewModel = hiltViewModel()) {
                 composable("files/unified") { FilesScreen(onOpenViewer = { nav.navigate("viewer") }, initialPlace = Place.Unified(emptyList())) }
                 composable(Tab.TRANSFERS.route) { TransfersScreen() }
                 composable(Tab.ACCOUNTS.route) { AccountsScreen(onOwnClientGuide = { nav.navigate("ownclient") }) }
-                composable(Tab.SETTINGS.route) { SettingsScreen(onPrivacy = { nav.navigate("privacy") }, onOAuthInfo = { nav.navigate("oauth") }) }
+                composable(Tab.SETTINGS.route) { SettingsScreen(onPrivacy = { nav.navigate("privacy") }, onOAuthInfo = { nav.navigate("oauth") }, onSync = { nav.navigate("sync") }) }
                 composable("viewer") { ViewerScreen(onBack = { nav.popBackStack() }) }
                 composable("analyzer") { AnalyzerScreen(onBack = { nav.popBackStack() }) }
                 composable("privacy") { InfoScreen(R.string.set_privacy_policy, R.string.info_privacy_body) { nav.popBackStack() } }
                 composable("oauth") { InfoScreen(R.string.set_oauth_info, R.string.info_oauth_body) { nav.popBackStack() } }
+                composable("sync") { com.moni.cloudmerge.ui.sync.SyncScreen(onBack = { nav.popBackStack() }) }
                 composable("ownclient") { InfoScreen(R.string.own_title, R.string.info_own_body) { nav.popBackStack() } }
             }
         }

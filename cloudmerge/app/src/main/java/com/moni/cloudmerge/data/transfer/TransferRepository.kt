@@ -45,6 +45,8 @@ class TransferRepository @Inject constructor(
         origin: String = "USER",
         forceChunked: Boolean = false,
         startQueue: Boolean = true,
+        /** null = the user's "encrypt uploads" setting. Sync tasks pass false so names stay comparable. */
+        encrypt: Boolean? = null,
     ): List<Long> {
         val s = settings.current()
         val wifi = s.network == NetworkPolicy.WIFI_ONLY
@@ -62,7 +64,7 @@ class TransferRepository @Inject constructor(
                 name = item.name, mimeType = item.mimeType, totalBytes = item.size,
                 destType = destType.name, destAccountId = destAccount, destParentRef = destParent, destTreeUri = destTree,
                 status = TransferStatus.QUEUED.name, wifiOnly = wifi, scheduledAt = scheduledAt,
-                encrypt = s.encryptUploads && destType != EndpointType.LOCAL, chunked = forceChunked,
+                encrypt = (encrypt ?: s.encryptUploads) && destType != EndpointType.LOCAL, chunked = forceChunked,
                 createdAt = now, updatedAt = now, origin = origin,
             )
             val rows: List<TransferEntity> = when (val src = item.source) {

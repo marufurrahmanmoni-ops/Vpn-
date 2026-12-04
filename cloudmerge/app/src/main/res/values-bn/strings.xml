@@ -312,4 +312,37 @@
     <string name="own_saved">নিজের client সংরক্ষিত হয়েছে</string>
     <string name="own_no_browser">কোনো ওয়েব ব্রাউজার ইনস্টল করা নেই</string>
     <string name="info_own_body">প্রত্যেক ব্যবহারকারী বিনামূল্যে নিজের Google OAuth client বানাতে পারেন। তখন Google শুধু আপনাকেই গোনে, তাই CloudMerge-এর ১০০ জনের সীমা আপনার ক্ষেত্রে খাটে না। একবারই করতে হয়, প্রায় ১০ মিনিট লাগে।\n\n১. কম্পিউটার বা ফোনের ব্রাউজারে console.cloud.google.com খুলে সাইন-ইন করুন। একটি প্রজেক্ট বানান (যেকোনো নাম)।\n\n২. APIs &amp; Services → Library → \"Google Drive API\" খুঁজুন → Enable।\n\n৩. Google Auth Platform → Branding (বা \"OAuth consent screen\") → Get started। App name: যেকোনো, যেমন My CloudMerge। Support ও contact e-mail হিসেবে নিজের ই-মেইল দিন। Audience: External। Create।\n\n৪. Data access → Add or remove scopes → \".../auth/drive\" টিক দিন → Update → Save।\n\n৫. Audience → Publish app → Confirm। (\"Testing\" অবস্থায় ৭ দিন পর সাইন-ইন বাতিল হয়। Publish করা কিন্তু যাচাই-না-করা অ্যাপ আপনার জন্য এই সীমা ছাড়াই চলে। \"verification\"-এর নোটিশ উপেক্ষা করুন: এটি শুধু ১০০ জনের বেশি ব্যবহারকারীর অ্যাপের জন্য।)\n\n৬. Clients → Create client → Application type: Desktop app → Create। Client ID ও Client secret কপি করুন।\n\n৭. CloudMerge-এ: Accounts → নিজের Google client → সেট আপ → দুটো পেস্ট করুন → Save।\n\n৮. Add account → নিজের Google client দিয়ে। ব্রাউজারে Google-এর পেজ খুলবে। অ্যাকাউন্ট বাছুন। \"Google hasn\'t verified this app\" সতর্কতা আসবে: এটা আপনার নিজের অ্যাপ, তাই Advanced → Go to … (unsafe) → Continue চাপুন। পেজে \"Signed in\" দেখালে CloudMerge-এ ফিরে আসুন।\n\nপ্রতিটি Google অ্যাকাউন্টের জন্য ধাপ ৮ আবার করুন। সবগুলো একই client ব্যবহার করতে পারে।\n\nনিরাপত্তা: CloudMerge কখনো আপনার পাসওয়ার্ড দেখে না। Client secret ও Google-এর refresh token শুধু এই ফোনে Android Keystore দিয়ে এনক্রিপ্ট করে রাখা হয় এবং শুধু Google-এর কাছে (oauth2.googleapis.com) পাঠানো হয়। অ্যাকাউন্ট সরালে তার অনুমতি বাতিল হয়। CloudMerge কখনো অন্য অ্যাপের (যেমন rclone-এর) client ব্যবহার করে না।</string>
+    <!-- Sync tasks -->
+    <string name="sync_title">সিঙ্ক টাস্ক</string>
+    <string name="sync_desc">ফোনের ফোল্ডার ও Drive ফোল্ডার সময়সূচি অনুযায়ী মিলিয়ে রাখুন</string>
+    <string name="sync_add">নতুন সিঙ্ক টাস্ক</string>
+    <string name="sync_intro">সিঙ্ক টাস্ক এই ফোনের একটি ফোল্ডারকে একটি Drive অ্যাকাউন্টের ফোল্ডারের সাথে যুক্ত করে। নতুন কপি যাচাই হওয়ার পরেই পরিবর্তিত ফাইল বদলানো হয়। আপনি মুছে ফেলা চালু না করলে কিছুই মোছা হয় না। কোনো ফাইল দুই দিকেই বদলালে সেটি ধরা হয় না, conflict হিসেবে জানানো হয়।</string>
+    <string name="sync_empty">এখনো কোনো সিঙ্ক টাস্ক নেই।</string>
+    <string name="sync_last">শেষ চালানো %1$s: %2$s</string>
+    <string name="sync_run_now">এখনই সিঙ্ক</string>
+    <string name="sync_history">ইতিহাস</string>
+    <string name="sync_run_result">%1$d আপলোড, %2$d ডাউনলোড, %3$d মোছা, %4$d conflict</string>
+    <string name="sync_conflict_paths">দুই দিকেই বদলেছে (ধরা হয়নি):\n%1$s</string>
+    <string name="sync_delete_confirm">\"%1$s\" সিঙ্ক টাস্ক মুছবেন? ফোন ও Drive-এর ফাইল ধরা হবে না।</string>
+    <string name="sync_dir_up">ফোন → Drive</string>
+    <string name="sync_dir_down">Drive → ফোন</string>
+    <string name="sync_dir_two">দুই দিকে</string>
+    <string name="sync_mode_copy">কপি (কখনো মুছবে না)</string>
+    <string name="sync_mode_mirror">মিরর (গন্তব্য হুবহু এক রাখা)</string>
+    <string name="sync_deletes_on">মোছে</string>
+    <string name="sync_manual">শুধু নিজে চালালে</string>
+    <string name="sync_every">প্রতি %1$s</string>
+    <string name="sync_pick_phone_folder">ফোনের ফোল্ডার বাছুন</string>
+    <string name="sync_phone_folder_x">ফোনের ফোল্ডার: %1$s</string>
+    <string name="sync_no_account">আগে একটি Google অ্যাকাউন্ট যুক্ত করুন।</string>
+    <string name="sync_account">Drive অ্যাকাউন্ট</string>
+    <string name="sync_drive_folder">Drive ফোল্ডার (না থাকলে বানানো হবে)</string>
+    <string name="sync_direction">দিক</string>
+    <string name="sync_mode">ধরন</string>
+    <string name="sync_deletes">মুছেও ফেলুন</string>
+    <string name="sync_deletes_desc">এক দিকে মুছলে অন্য দিকেও মুছবে। Drive-এর ফাইল Drive ট্র্যাশে যায় (৩০ দিন); ফোনের ফাইল স্থায়ীভাবে মুছে যায়।</string>
+    <string name="sync_schedule">সময়সূচি</string>
+    <string name="sync_charging">শুধু চার্জে থাকলে</string>
+    <string name="sync_created">সিঙ্ক টাস্ক তৈরি হয়েছে</string>
+    <string name="sync_started">সিঙ্ক শুরু হয়েছে</string>
 </resources>

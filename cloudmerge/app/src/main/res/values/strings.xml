@@ -325,4 +325,37 @@
     <string name="own_saved">Own client saved</string>
     <string name="own_no_browser">No web browser is installed</string>
     <string name="info_own_body">Every user can create their own free Google OAuth client. Google then counts only you against its limits, so CloudMerge\'s shared limit of 100 users does not apply. This takes about 10 minutes, once.\n\n1. Open console.cloud.google.com on a computer or in a phone browser and sign in. Create a project (any name).\n\n2. APIs &amp; Services → Library → search \"Google Drive API\" → Enable.\n\n3. Google Auth Platform → Branding (or \"OAuth consent screen\") → Get started. App name: anything, e.g. My CloudMerge. Choose your e-mail as support and contact e-mail. Audience: External. Create.\n\n4. Data access → Add or remove scopes → tick \".../auth/drive\" → Update → Save.\n\n5. Audience → Publish app → Confirm. (In \"Testing\" mode Google ends the sign-in after 7 days. A published but unverified app works for you without that limit. Ignore the \"verification\" notice: it is only needed for apps used by more than 100 people.)\n\n6. Clients → Create client → Application type: Desktop app → Create. Copy the Client ID and the Client secret.\n\n7. In CloudMerge: Accounts → Own Google client → Set up → paste both → Save.\n\n8. Add account → With my own Google client. Your browser opens Google\'s page. Choose the account. Google warns \"Google hasn\'t verified this app\": this is your own app, so tap Advanced → Go to … (unsafe) → Continue. When the page says \"Signed in\", return to CloudMerge.\n\nRepeat step 8 for every Google account. All of them can use the same client.\n\nSecurity: CloudMerge never sees your password. Your client secret and Google\'s refresh token are stored encrypted with the Android Keystore on this phone only, and are sent only to Google (oauth2.googleapis.com). Removing an account revokes its access. CloudMerge never uses another app\'s client (for example rclone\'s).</string>
+    <!-- Sync tasks -->
+    <string name="sync_title">Sync tasks</string>
+    <string name="sync_desc">Keep phone folders and Drive folders in step on a schedule</string>
+    <string name="sync_add">New sync task</string>
+    <string name="sync_intro">A sync task links a folder on this phone with a folder in one Drive account. Changed files are replaced only after the new copy is verified. Nothing is deleted unless you switch deletion on. If a file changed on both sides, it is left alone and reported as a conflict.</string>
+    <string name="sync_empty">No sync tasks yet.</string>
+    <string name="sync_last">Last run %1$s: %2$s</string>
+    <string name="sync_run_now">Sync now</string>
+    <string name="sync_history">History</string>
+    <string name="sync_run_result">%1$d up, %2$d down, %3$d deleted, %4$d conflicts</string>
+    <string name="sync_conflict_paths">Changed on both sides (not touched):\n%1$s</string>
+    <string name="sync_delete_confirm">Delete the sync task \"%1$s\"? Files on the phone and in Drive are not touched.</string>
+    <string name="sync_dir_up">Phone → Drive</string>
+    <string name="sync_dir_down">Drive → Phone</string>
+    <string name="sync_dir_two">Two-way</string>
+    <string name="sync_mode_copy">Copy (never delete)</string>
+    <string name="sync_mode_mirror">Mirror (make destination identical)</string>
+    <string name="sync_deletes_on">deletes</string>
+    <string name="sync_manual">Manual only</string>
+    <string name="sync_every">every %1$s</string>
+    <string name="sync_pick_phone_folder">Choose phone folder</string>
+    <string name="sync_phone_folder_x">Phone folder: %1$s</string>
+    <string name="sync_no_account">Connect a Google account first.</string>
+    <string name="sync_account">Drive account</string>
+    <string name="sync_drive_folder">Drive folder (created if missing)</string>
+    <string name="sync_direction">Direction</string>
+    <string name="sync_mode">Mode</string>
+    <string name="sync_deletes">Also delete</string>
+    <string name="sync_deletes_desc">Delete files on the other side when they were deleted here. Drive files go to Drive trash (30 days); phone files are deleted permanently.</string>
+    <string name="sync_schedule">Schedule</string>
+    <string name="sync_charging">Only while charging</string>
+    <string name="sync_created">Sync task created</string>
+    <string name="sync_started">Sync started</string>
 </resources>

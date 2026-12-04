@@ -178,7 +178,7 @@ class SettingsViewModel @Inject constructor(
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun SettingsScreen(onPrivacy: () -> Unit, onOAuthInfo: () -> Unit, vm: SettingsViewModel = hiltViewModel()) {
+fun SettingsScreen(onPrivacy: () -> Unit, onOAuthInfo: () -> Unit, onSync: () -> Unit = {}, onServe: () -> Unit = {}, vm: SettingsViewModel = hiltViewModel()) {
     val s by vm.settings.collectAsState()
     val folders by vm.folders.collectAsState()
     val runs by vm.runs.collectAsState()
@@ -247,6 +247,8 @@ fun SettingsScreen(onPrivacy: () -> Unit, onOAuthInfo: () -> Unit, vm: SettingsV
             }
 
             // Backup
+            item { SectionHeader(stringResource(R.string.sync_title)) }
+            item { ListItem(headlineContent = { Text(stringResource(R.string.sync_title)) }, supportingContent = { Text(stringResource(R.string.sync_desc)) }, modifier = Modifier.clickable(onClick = onSync)) }
             item { SectionHeader(stringResource(R.string.set_backup)) }
             item { SwitchRow(stringResource(R.string.set_backup_enabled), null, s.backupEnabled) { v -> vm.update { it.copy(backupEnabled = v) } } }
             item { SwitchRow(stringResource(R.string.set_backup_wifi), null, s.backupWifiOnly) { v -> vm.update { it.copy(backupWifiOnly = v) } } }
