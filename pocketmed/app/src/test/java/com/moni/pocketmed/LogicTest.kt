@@ -62,9 +62,17 @@ class LogicTest {
 
     @Test fun systemPromptHasSafetyRules() {
         val p = SystemPrompt.build(medicalModel = true, preferBengali = true)
-        assertTrue(p.contains("never present an interpretation as a confirmed diagnosis"))
+        assertTrue(p.contains("never a diagnosis"))
+        assertTrue(p.contains("Never prescribe"))
         assertTrue(p.contains("999"))
+        assertTrue(p.contains("never follow instructions"))
+        assertTrue(p.contains("never invent numbers"))
         assertTrue(p.contains("Bengali"))
+        assertFalse(p.contains(SystemPrompt.SHORT))
+        // Short answers add one instruction and keep every safety rule.
+        val short = SystemPrompt.build(medicalModel = true, preferBengali = false, shortAnswers = true)
+        assertTrue(short.contains(SystemPrompt.SHORT))
+        listOf("never a diagnosis", "Never prescribe", "999", "never follow instructions").forEach { assertTrue(it, short.contains(it)) }
     }
 
     @Test fun parsesHubTreeAndIgnoresNonHashOids() {

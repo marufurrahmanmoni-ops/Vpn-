@@ -170,6 +170,8 @@
     <string name="performance_mode">পারফরম্যান্স মোড</string>
     <string name="pin">পিন করুন</string>
     <string name="prefill_speed">প্রম্পট প্রক্রিয়াকরণের গতি</string>
+    <string name="preload_model">অ্যাপ খুললেই মডেল লোড করো</string>
+    <string name="preload_model_note">প্রথম মেসেজ পাঠানোর আগেই মডেল তৈরি থাকে। অ্যাপ খোলা থাকলে ফোনের মেমরি ব্যবহার করে।</string>
     <string name="privacy_body">সব AI প্রসেসিং এই ফোনেই হয়। আপনার মেসেজ, রিপোর্ট, ছবি ও রেকর্ডিং ফোনেই প্রসেস হয় এবং কখনো আপলোড হয় না। একমাত্র ব্যতিক্রম ঐচ্ছিক: ওয়েব সার্চ চালু করলে, আপনি যে প্রশ্ন সার্চ করতে বেছে নেন তা সার্চ উৎসগুলোতে পাঠানো হয়। কোনো অ্যানালিটিক্স, বিজ্ঞাপন বা ট্র্যাকিং নেই, অ্যাকাউন্টও লাগে না।</string>
     <string name="privacy_how">আপনার ডেটা কীভাবে রাখা হয়</string>
     <string name="privacy_network">কখন ইন্টারনেট ব্যবহার হয়</string>
@@ -222,8 +224,12 @@
     <string name="share">শেয়ার</string>
     <string name="share_consent_body">এই উত্তরে ব্যক্তিগত চিকিৎসা তথ্য থাকতে পারে। এটি PocketMed AI থেকে বের হয়ে আপনার বেছে নেওয়া অ্যাপে যাবে। চালিয়ে যাবেন?</string>
     <string name="share_consent_title">চিকিৎসা তথ্য শেয়ার করবেন?</string>
+    <string name="short_answers">ছোট, দ্রুত উত্তর</string>
+    <string name="short_answers_note">মডেলকে সরাসরি উত্তর আর কয়েকটা মূল পয়েন্ট দিতে বলে। কম লিখতে হয়, তাই উত্তর কয়েক গুণ তাড়াতাড়ি শেষ হয়। বিস্তারিত চাইলে লিখুন \"বিস্তারিত বুঝিয়ে বলো\"।</string>
     <string name="source">উৎস</string>
     <string name="speech_rate_v">কথার গতি: %1$s×</string>
+    <string name="speed">গতি</string>
+    <string name="speed_tips">সবচেয়ে দ্রুত: Backend Auto বা GPU, আর ছোট মডেল (Gemma 4 E2B সবচেয়ে দ্রুত)। DeepSeek R1 মডেল উত্তরের আগে ভাবে, তাই সবচেয়ে ধীর।</string>
     <string name="stop">থামান</string>
     <string name="system">সিস্টেম</string>
     <string name="targets_note">এগুলো প্রকৌশল লক্ষ্য, নিশ্চয়তা নয়: ৮ জিবি ফোন পরীক্ষামূলক, ১২ জিবি মূল লক্ষ্য, ১৬ জিবি+ উচ্চ পারফরম্যান্স।</string>

@@ -71,6 +71,14 @@ fun SettingsScreen(c: AppContainer, onBack: () -> Unit, navigate: (String) -> Un
             }
         }
 
+        SectionCard(stringResource(R.string.speed)) {
+            SwitchRow(stringResource(R.string.short_answers), s.shortAnswers) { v -> samplerChange { it.copy(shortAnswers = v) } }
+            Text(stringResource(R.string.short_answers_note), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            SwitchRow(stringResource(R.string.preload_model), s.preloadModel) { v -> change { it.copy(preloadModel = v) } }
+            Text(stringResource(R.string.preload_model_note), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(stringResource(R.string.speed_tips), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+
         SectionCard(stringResource(R.string.inference)) {
             Text(stringResource(R.string.backend))
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {

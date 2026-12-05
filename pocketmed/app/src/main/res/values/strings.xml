@@ -172,6 +172,8 @@
     <string name="performance_mode">Performance mode</string>
     <string name="pin">Pin</string>
     <string name="prefill_speed">Prompt processing speed</string>
+    <string name="preload_model">Load the model when the app opens</string>
+    <string name="preload_model_note">The model is ready by the time you send your first message. Uses the phone\'s memory while the app is open.</string>
     <string name="privacy_body">All AI inference runs on this phone. Your messages, reports, images and recordings are processed locally and are never uploaded. The one exception is optional: if you turn on web search, the questions you choose to search are sent to the search sources. There are no analytics, ads or tracking SDKs, and no account is needed.</string>
     <string name="privacy_how">How your data is handled</string>
     <string name="privacy_network">When the internet is used</string>
@@ -224,8 +226,12 @@
     <string name="share">Share</string>
     <string name="share_consent_body">This response may contain personal medical information. It will leave PocketMed AI and be handled by the app you choose. Continue?</string>
     <string name="share_consent_title">Share medical information?</string>
+    <string name="short_answers">Short, fast answers</string>
+    <string name="short_answers_note">Asks the model for a direct answer with a few key points. Fewer words to write, so answers finish several times sooner. Ask \"explain in detail\" whenever you want more.</string>
     <string name="source">Source</string>
     <string name="speech_rate_v">Speech rate: %1$s×</string>
+    <string name="speed">Speed</string>
+    <string name="speed_tips">Fastest setup: Backend Auto or GPU, and a smaller model (Gemma 4 E2B is the quickest). DeepSeek R1 models think before they answer, so they are the slowest.</string>
     <string name="stop">Stop</string>
     <string name="system">System</string>
     <string name="targets_note">Engineering targets, not guarantees: 8 GB phones are experimental, 12 GB is the standard target, 16 GB+ is high performance.</string>

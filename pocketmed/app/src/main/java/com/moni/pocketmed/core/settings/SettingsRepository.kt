@@ -43,6 +43,10 @@ data class AppSettings(
     val webWikipedia: Boolean = true,
     val webPubmed: Boolean = true,
     val webGeneral: Boolean = true,
+    /** Ask for short, direct answers: fewer words to generate, so the answer finishes much sooner. */
+    val shortAnswers: Boolean = true,
+    /** Load the model when the chat opens instead of on the first send. */
+    val preloadModel: Boolean = true,
 )
 
 class SettingsRepository(private val context: Context, private val crypto: CryptoBox) {
@@ -70,6 +74,8 @@ class SettingsRepository(private val context: Context, private val crypto: Crypt
         val webWiki = booleanPreferencesKey("web_wikipedia")
         val webPubmed = booleanPreferencesKey("web_pubmed")
         val webGeneral = booleanPreferencesKey("web_general")
+        val shortAnswers = booleanPreferencesKey("short_answers")
+        val preload = booleanPreferencesKey("preload_model")
     }
 
     val settings: Flow<AppSettings> = context.dataStore.data.map { p -> p.toSettings() }
@@ -98,6 +104,8 @@ class SettingsRepository(private val context: Context, private val crypto: Crypt
         webWikipedia = this[K.webWiki] ?: true,
         webPubmed = this[K.webPubmed] ?: true,
         webGeneral = this[K.webGeneral] ?: true,
+        shortAnswers = this[K.shortAnswers] ?: true,
+        preloadModel = this[K.preload] ?: true,
     )
 
     suspend fun update(transform: (AppSettings) -> AppSettings) {
@@ -124,6 +132,8 @@ class SettingsRepository(private val context: Context, private val crypto: Crypt
             p[K.webWiki] = n.webWikipedia
             p[K.webPubmed] = n.webPubmed
             p[K.webGeneral] = n.webGeneral
+            p[K.shortAnswers] = n.shortAnswers
+            p[K.preload] = n.preloadModel
         }
     }
 

@@ -30,6 +30,12 @@ class AppContainer(context: Context) {
     val downloader = HttpRangeDownloader(http)
     val models = ModelRepository(app)
     val engine = LlmEngine(app)
-    val pageReader = com.moni.pocketmed.web.PageReader(http)
-    val web = com.moni.pocketmed.web.WebSearch(http, pageReader)
+    /** Web search must not keep the user waiting: a slow site is skipped, not waited for. */
+    private val webHttp: OkHttpClient = http.newBuilder()
+        .connectTimeout(6, TimeUnit.SECONDS)
+        .readTimeout(8, TimeUnit.SECONDS)
+        .callTimeout(12, TimeUnit.SECONDS)
+        .build()
+    val pageReader = com.moni.pocketmed.web.PageReader(webHttp)
+    val web = com.moni.pocketmed.web.WebSearch(webHttp, pageReader)
 }

@@ -15,8 +15,8 @@ android {
         applicationId = "com.moni.pocketmed"
         minSdk = 29 // Android 10: ImageDecoder (HEIC), thermal status API
         targetSdk = 37
-        versionCode = 4
-        versionName = "0.4.0"
+        versionCode = 5
+        versionName = "0.5.0"
         // LiteRT-LM ships arm64-v8a and x86_64 natives. Phones are arm64; x86_64 is kept out to halve the APK.
         ndk { abiFilters += listOf("arm64-v8a") }
     }

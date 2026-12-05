@@ -2,6 +2,7 @@ package com.moni.pocketmed.web
 
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.Json
@@ -126,12 +127,15 @@ class WebSearch(
             if (looksBlocked(html)) "the search engine blocked the automated request; try again later"
             else "no results (the search page may have changed)"
         )
-        // Open the first pages that can be read; others keep their snippet.
+        // Open the top pages at the same time and keep the first two that could be read, in result
+        // order; the others keep their snippet.
+        val pages = coroutineScope {
+            hits.take(OPEN_TRIES).map { h -> async(Dispatchers.IO) { runCatching { reader.read(h.url) }.getOrNull() } }.awaitAll()
+        }
         var opened = 0
-        return hits.take(5).map { h ->
-            if (opened >= 2) return@map h
-            val page = runCatching { reader.read(h.url) }.getOrNull()
-            if (page != null && page.text.length > 200) { opened++; h.copy(text = page.text) } else h
+        return hits.take(5).mapIndexed { i, h ->
+            val page = pages.getOrNull(i)
+            if (opened < 2 && page != null && page.text.length > 200) { opened++; h.copy(text = page.text) } else h
         }
     }
 
@@ -146,7 +150,9 @@ class WebSearch(
 
     companion object {
         /** Identifies the app to the API operators, as Wikimedia and NCBI ask. No personal data. */
-        const val API_UA = "PocketMedAI/0.4 (Android on-device medical assistant)"
+        /** Pages opened in parallel from the general web results. */
+        const val OPEN_TRIES = 3
+        const val API_UA = "PocketMedAI/0.5 (Android on-device medical assistant)"
         const val BROWSER_UA = "Mozilla/5.0 (Linux; Android 15) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0 Mobile Safari/537.36"
         private val json = Json { ignoreUnknownKeys = true }
 

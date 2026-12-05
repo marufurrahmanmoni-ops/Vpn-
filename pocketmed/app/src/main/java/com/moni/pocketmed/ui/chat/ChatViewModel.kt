@@ -32,8 +32,12 @@ import com.moni.pocketmed.inference.TurnPart
 import com.moni.pocketmed.model.Modality
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -122,6 +126,10 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
     private var tts: TextToSpeech? = null
 
     init {
+        // Load the model now, while the user is typing, instead of when they press send.
+        viewModelScope.launch {
+            if (c.settings.current().preloadModel) runCatching { ModelLoader.preload(c) }
+        }
         viewModelScope.launch {
             messages.collect { list ->
                 val ids = list.flatMap { it.attachmentIds }.filter { it !in attachmentCache.value }
@@ -285,6 +293,7 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
     private fun runTurn(text: String, atts: List<ProcessedAttachment>, editFrom: Long?) {
         genJob = viewModelScope.launch {
             generating.value = true
+            var webJob: Deferred<List<WebResult>>? = null
             try {
                 val s = c.settings.current()
                 // Thermal management: refuse to start a heavy job on an overheating phone.
@@ -297,6 +306,8 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
                     notice.value = ChatNotice.Info("Phone is hot: generation may be slow and is throttled by the system.")
                 }
 
+                // The web step runs while the model loads; neither waits for the other.
+                webJob = async { fetchWeb(text, s) }
                 loading.value = c.engine.ready == null
                 val ok = handleLoad(ModelLoader.ensureLoaded(c))
                 loading.value = false
@@ -338,7 +349,8 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
                 // Build this turn's input.
                 val docBudgetChars = (ready.maxTokens * 0.45 * 3.2).toInt()
                 val hasDocs = atts.any { it.textPath != null }
-                val (webBlock, webSources) = gatherWeb(text, s, if (hasDocs) docBudgetChars / 2 else docBudgetChars)
+                val webBudget = if (s.shortAnswers) minOf(docBudgetChars, WEB_FAST_CHARS) else docBudgetChars
+                val (webBlock, webSources) = WebContext.prompt(webJob.await(), if (hasDocs) webBudget / 2 else webBudget)
                 val parts = buildParts(text, atts, if (webBlock.isNotEmpty() && hasDocs) docBudgetChars / 2 else docBudgetChars, webBlock)
                 val turnTokens = parts.sumOf { p ->
                     when (p) {
@@ -352,7 +364,7 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
                 if (c.engine.needsRebuild(cid)) {
                     val prior = c.chats.messageList(cid).filter { it.id != userMsg.id && it.status != "error" }
                     val history = prior.map { m -> historyTurn(m) }
-                    val system = SystemPrompt.build(ready.model.meta.medical, preferBengali())
+                    val system = SystemPrompt.build(ready.model.meta.medical, preferBengali(), s.shortAnswers)
                     val budget = ready.maxTokens - turnTokens - ContextWindow.outputCap(maxOf(s.maxOutputTokens, ready.model.spec?.minOutputTokens ?: 0), ready.maxTokens) - ContextWindow.estimateTokens(system)
                     val (kept, dropped) = ContextWindow.fit(history, budget.coerceAtLeast(0))
                     if (dropped > 0) notice.value = ChatNotice.Info("Older messages ($dropped) no longer fit in the context window and were left out.")
@@ -364,10 +376,16 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
                 val sb = StringBuilder()
                 var status = "done"
                 try {
+                    // Redraw at most ~16 times a second: re-rendering Markdown on every token slows the phone.
+                    var lastUi = 0L
                     c.engine.generate(parts).collect { delta ->
                         sb.append(delta)
-                        streamingText.value = sb.toString()
+                        val now = System.nanoTime()
+                        if (now - lastUi > UI_FRAME_NS || streamingText.value.isNullOrEmpty()) {
+                            streamingText.value = sb.toString(); lastUi = now
+                        }
                     }
+                    streamingText.value = sb.toString()
                 } catch (e: CancellationException) {
                     status = "cancelled"
                 } catch (e: Throwable) {
@@ -394,6 +412,7 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
                         System.currentTimeMillis(), status, stats))
                 }
             } finally {
+                webJob?.cancel() // early exits (no model, wrong attachment type) must not leave it running
                 webStatus.value = null
                 streamingText.value = null
                 generating.value = false
@@ -412,8 +431,8 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
      * enabled sources. Runs only when web access is on in Settings. Failures become a notice; the
      * model then answers without them.
      */
-    private suspend fun gatherWeb(text: String, s: AppSettings, budgetChars: Int): Pair<String, List<WebContext.Source>> {
-        if (!s.webEnabled) return "" to emptyList()
+    private suspend fun fetchWeb(text: String, s: AppSettings): List<WebResult> {
+        if (!s.webEnabled) return emptyList()
         val app = getApplication<Application>()
         val urls = PageReader.findUrls(text).take(3)
         val sources = buildSet {
@@ -423,30 +442,35 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
         }
         val query = urls.fold(text) { t, u -> t.replace(u, " ") }.replace(Regex("\\s+"), " ").trim().take(200)
         val doSearch = webNext.value && query.isNotBlank() && sources.isNotEmpty()
-        if (urls.isEmpty() && !doSearch) return "" to emptyList()
+        if (urls.isEmpty() && !doSearch) return emptyList()
 
         streamingText.value = ""
-        val results = mutableListOf<WebResult>()
+        webStatus.value = app.getString(if (doSearch) R.string.web_searching else R.string.web_reading)
         val errors = mutableListOf<String>()
-        if (urls.isNotEmpty()) {
-            webStatus.value = app.getString(R.string.web_reading)
-            urls.forEach { u ->
-                runCatching { c.pageReader.read(u) }
-                    .onSuccess { results += WebResult(WebSource.WEB, it.title, it.url, "", it.text) }
-                    .onFailure { errors += "$u: ${it.message ?: it.javaClass.simpleName}" }
+        // Links and searches all run at the same time.
+        val results = coroutineScope {
+            val pages = urls.map { u ->
+                async {
+                    runCatching { c.pageReader.read(u) }.fold(
+                        { listOf(WebResult(WebSource.WEB, it.title, it.url, "", it.text)) },
+                        { e -> if (e is CancellationException) throw e; synchronized(errors) { errors += "$u: ${e.message ?: e.javaClass.simpleName}" }; emptyList() },
+                    )
+                }
             }
-        }
-        if (doSearch) {
-            webStatus.value = app.getString(R.string.web_searching)
-            val bengali = text.any { it in '\u0980'..'\u09FF' }
-            val out = c.web.search(query, sources, bengali)
-            results += out.results
-            errors += out.errors
-            if (out.results.isEmpty() && out.errors.isEmpty()) errors += app.getString(R.string.web_no_results)
+            val search = if (!doSearch) null else async {
+                val bengali = text.any { it in '\u0980'..'\u09FF' }
+                val out = c.web.search(query, sources, bengali)
+                synchronized(errors) {
+                    errors += out.errors
+                    if (out.results.isEmpty() && out.errors.isEmpty()) errors += app.getString(R.string.web_no_results)
+                }
+                out.results
+            }
+            (pages + listOfNotNull(search)).awaitAll().flatten()
         }
         webStatus.value = null
         if (errors.isNotEmpty()) notice.value = ChatNotice.Info(app.getString(R.string.web_errors, errors.joinToString("\n")))
-        return WebContext.prompt(results, budgetChars)
+        return results
     }
 
     private fun buildParts(text: String, atts: List<ProcessedAttachment>, docBudgetChars: Int, webBlock: String = ""): List<TurnPart> {
@@ -537,5 +561,10 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
         tts?.shutdown()
     }
 
-    companion object { const val MAX_ATTACHMENTS = 10 }
+    companion object {
+        const val MAX_ATTACHMENTS = 10
+        private const val UI_FRAME_NS = 60_000_000L
+        /** Web text given to the model with short answers on: less to read means a faster first word. */
+        const val WEB_FAST_CHARS = 4000
+    }
 }

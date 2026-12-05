@@ -2,6 +2,8 @@ package com.moni.pocketmed.inference
 
 import com.moni.pocketmed.AppContainer
 import com.moni.pocketmed.core.device.DeviceInfo
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 
 sealed interface LoadResult {
     data object Ok : LoadResult
@@ -14,7 +16,21 @@ sealed interface LoadResult {
 /** Picks the active installed model and loads it if it is not already loaded. */
 object ModelLoader {
 
-    suspend fun ensureLoaded(c: AppContainer, force: Boolean = false): LoadResult {
+    /** One load at a time: a send that arrives during a preload waits for it instead of loading again. */
+    private val mutex = Mutex()
+
+    suspend fun ensureLoaded(c: AppContainer, force: Boolean = false): LoadResult = mutex.withLock { load(c, force) }
+
+    /**
+     * Loads the active model in the background before the user sends anything, so the first answer
+     * does not wait for loading. Skipped when nothing is installed or the checks would refuse it.
+     */
+    suspend fun preload(c: AppContainer) {
+        if (c.engine.ready != null || c.models.installed.value.isEmpty()) return
+        ensureLoaded(c, force = false)
+    }
+
+    private suspend fun load(c: AppContainer, force: Boolean): LoadResult {
         val s = c.settings.current()
         val installed = c.models.installed.value
         val model = c.models.get(s.activeModelId)
