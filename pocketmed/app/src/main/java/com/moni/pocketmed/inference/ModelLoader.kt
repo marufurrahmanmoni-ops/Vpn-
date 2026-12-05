@@ -27,7 +27,7 @@ object ModelLoader {
      */
     suspend fun preload(c: AppContainer) {
         if (c.engine.ready != null || c.models.installed.value.isEmpty()) return
-        ensureLoaded(c, force = false)
+        if (ensureLoaded(c, force = false) == LoadResult.Ok) c.engine.warmUp()
     }
 
     private suspend fun load(c: AppContainer, force: Boolean): LoadResult {

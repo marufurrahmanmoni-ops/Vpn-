@@ -14,6 +14,7 @@ import com.google.ai.edge.litertlm.ExperimentalFlags
 import com.google.ai.edge.litertlm.LogSeverity
 import com.google.ai.edge.litertlm.Message
 import com.google.ai.edge.litertlm.SamplerConfig
+import com.google.ai.edge.litertlm.SuppressTokensConfig
 import com.moni.pocketmed.core.device.DeviceSnapshot
 import com.moni.pocketmed.core.settings.AppSettings
 import com.moni.pocketmed.core.settings.BackendPref
@@ -192,6 +193,22 @@ class LlmEngine(private val context: Context) {
         else -> CPU
     }
 
+    /**
+     * Runs one tiny throwaway turn so every layer of the model has been read from storage once.
+     * Used after a background preload: the first real message then does not pay for reading the
+     * model file. Errors are ignored; a failed warm-up only means the first answer is slower.
+     */
+    suspend fun warmUp() = lock.withLock {
+        withContext(dispatcher) {
+            val e = engine ?: return@withContext
+            runCatching {
+                e.createConversation(ConversationConfig(maxOutputToken = 1)).use { c ->
+                    c.sendMessage(Contents.of(Content.Text("Hi")))
+                }
+            }.onFailure { Log.w(TAG, "Warm-up failed", it) }
+        }
+    }
+
     /** True when the next turn needs a fresh runtime conversation (new chat, edit, regenerate, cancel, overflow). */
     fun needsRebuild(key: String): Boolean = conversationStale || conversation == null || conversationKey != key
 
@@ -237,7 +254,7 @@ class LlmEngine(private val context: Context) {
      * stops native generation.
      */
     @OptIn(ExperimentalApi::class)
-    fun generate(parts: List<TurnPart>): Flow<String> = flow {
+    fun generate(parts: List<TurnPart>, skipThinking: Boolean = false): Flow<String> = flow {
         val conv = conversation ?: error("Conversation not started")
         val ready = ready ?: error("No model loaded")
         val contents = Contents.of(parts.map { p ->
@@ -253,7 +270,11 @@ class LlmEngine(private val context: Context) {
         lastReplyWasOnlyReasoning = false
         val thoughts = ThoughtFilter(implicitOpen = ready.model.spec?.reasoningWithoutOpenTag == true)
         try {
-            conv.sendMessageAsync(contents).collect { msg ->
+            // Short answers: forbid the token that opens the reasoning section, so the answer starts at once.
+            val suppress = ready.model.spec?.thinkingStartTokenIds?.takeIf { skipThinking && it.isNotEmpty() }
+            val stream = if (suppress == null) conv.sendMessageAsync(contents)
+                else conv.sendMessageAsync(contents, emptyMap(), null, null, SuppressTokensConfig(suppress))
+            stream.collect { msg ->
                 val raw = msg.contents.contents.filterIsInstance<Content.Text>().joinToString("") { it.text }
                 if (raw.isNotEmpty() && first < 0) first = System.nanoTime() // first token, even if it is reasoning
                 val delta = thoughts.feed(raw)

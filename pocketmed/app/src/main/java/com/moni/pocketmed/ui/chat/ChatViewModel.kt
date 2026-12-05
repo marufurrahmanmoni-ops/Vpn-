@@ -378,7 +378,7 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
                 try {
                     // Redraw at most ~16 times a second: re-rendering Markdown on every token slows the phone.
                     var lastUi = 0L
-                    c.engine.generate(parts).collect { delta ->
+                    c.engine.generate(parts, skipThinking = s.shortAnswers).collect { delta ->
                         sb.append(delta)
                         val now = System.nanoTime()
                         if (now - lastUi > UI_FRAME_NS || streamingText.value.isNullOrEmpty()) {

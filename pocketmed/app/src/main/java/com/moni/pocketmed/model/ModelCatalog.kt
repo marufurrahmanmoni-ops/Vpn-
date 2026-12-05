@@ -43,6 +43,11 @@ data class ModelSpec(
     val minOutputTokens: Int = 0,
     /** Problems seen when the model was tested; shown in red on its card. */
     val warning: String? = null,
+    /**
+     * Token ids that open the model's hidden reasoning section. With short answers on, the runtime is
+     * told never to produce them, so the model answers straight away instead of thinking first.
+     */
+    val thinkingStartTokenIds: List<Int> = emptyList(),
 ) {
     val url: String get() = "https://huggingface.co/$repo/resolve/$revision/$fileName"
     val pageUrl: String get() = "https://huggingface.co/$repo"
@@ -117,6 +122,8 @@ object ModelCatalog {
         mirrorOf = "litert-community/MedGemma-1.5-4B-IT",
         termsUrl = HAI_DEF_TERMS,
         maxContextTokens = 2048, // "ekv2048"; the runtime reports the same static limit
+        // <unused94> = id 100 in the Gemma 3 / MedGemma tokenizer (tokenizer_config.json, added_tokens_decoder).
+        thinkingStartTokenIds = listOf(100),
         notes = "Free download, no Hugging Face account or token. Older than MedGemma 2 and text only " +
             "(no images or audio). Community mirror of the official Google LiteRT file, pinned to a fixed " +
             "version and checked with SHA-256 after download.",

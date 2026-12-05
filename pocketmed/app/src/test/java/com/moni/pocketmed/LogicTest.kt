@@ -112,6 +112,8 @@ class LogicTest {
         assertTrue(free.medical)
         assertTrue(free.url.contains("/resolve/2535656aee48059ddc947c8a81a09866fce01f0d/"))
         assertEquals(2048, free.maxContextTokens)
+        assertEquals(listOf(100), free.thinkingStartTokenIds) // <unused94>
+        assertTrue(ModelCatalog.all.filter { it !== free }.all { it.thinkingStartTokenIds.isEmpty() })
         listOf(ModelCatalog.DEEPSEEK_R1_1_5B, ModelCatalog.DEEPSEEK_R1_7B).forEach {
             assertFalse(it.gated); assertFalse(it.medical)
             assertTrue(Regex("^[0-9a-f]{40}$").matches(it.revision)); assertTrue(it.pinnedSha256 != null)
