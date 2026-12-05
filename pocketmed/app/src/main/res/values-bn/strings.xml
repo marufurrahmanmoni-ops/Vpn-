@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="about">সম্পর্কে</string>
-    <string name="about_body">PocketMed AI একটি অফলাইন-প্রথম চিকিৎসা তথ্য সহকারী। এটি Google-এর MedGemma মডেল Google LiteRT-LM দিয়ে পুরোপুরি আপনার ফোনেই চালায়: আপনার প্রশ্ন, রিপোর্ট, ছবি ও ভয়েস নোট ফোনেই প্রক্রিয়া হয়, কখনও আপলোড হয় না। ইন্টারনেট শুধু মডেল ডাউনলোডের জন্য ব্যবহৃত হয়।</string>
+    <string name="about_body">PocketMed AI একটি অফলাইন-প্রথম চিকিৎসা তথ্য সহকারী। এটি গুগলের MedGemma-র মতো AI মডেল Google LiteRT-LM দিয়ে পুরোপুরি আপনার ফোনে চালায়: আপনার প্রশ্ন, রিপোর্ট, ছবি ও ভয়েস নোট ফোনেই প্রসেস হয়। ইন্টারনেট ব্যবহার হয় মডেল ডাউনলোডে এবং, আপনি চালু করলে তবেই, ওয়েব সার্চে।</string>
     <string name="active">চালু</string>
     <string name="apache_note">পূর্ণ লাইসেন্স: Apache License 2.0 — apache.org/licenses/LICENSE-2.0। MedGemma, Health AI Developer Foundations-এর ব্যবহারের শর্তাধীন, যা ডাউনলোডের আগে Hugging Face-এ গ্রহণ করতে হয়।</string>
     <string name="app_cpu">অ্যাপের সিপিইউ ব্যবহার</string>
@@ -102,6 +102,7 @@
     <string name="imported_note">ইমপোর্ট করা ফাইল। এর সক্ষমতা যাচাই করা যায়নি, তাই শুধু লেখা চালু আছে।</string>
     <string name="inference">মডেল ও ইনফারেন্স</string>
     <string name="input_hint">চিকিৎসা বিষয়ে প্রশ্ন করুন…</string>
+    <string name="input_hint_web">জিজ্ঞেস করুন, ওয়েবেও খোঁজা হবে…</string>
     <string name="installed_models">ইনস্টল করা মডেল</string>
     <string name="integrity">অখণ্ডতা যাচাই</string>
     <string name="integrity_imported">ইমপোর্ট করা (Hub-এর সাথে মেলানো হয়নি)</string>
@@ -169,11 +170,11 @@
     <string name="performance_mode">পারফরম্যান্স মোড</string>
     <string name="pin">পিন করুন</string>
     <string name="prefill_speed">প্রম্পট প্রক্রিয়াকরণের গতি</string>
-    <string name="privacy_body">সমস্ত এআই প্রক্রিয়া এই ফোনেই চলে। আপনার বার্তা, রিপোর্ট, ছবি ও রেকর্ডিং ফোনেই প্রক্রিয়া হয় এবং কখনও আপলোড হয় না। কোনো অ্যানালিটিক্স, বিজ্ঞাপন বা ট্র্যাকিং নেই, অ্যাকাউন্টও লাগে না।</string>
+    <string name="privacy_body">সব AI প্রসেসিং এই ফোনেই হয়। আপনার মেসেজ, রিপোর্ট, ছবি ও রেকর্ডিং ফোনেই প্রসেস হয় এবং কখনো আপলোড হয় না। একমাত্র ব্যতিক্রম ঐচ্ছিক: ওয়েব সার্চ চালু করলে, আপনি যে প্রশ্ন সার্চ করতে বেছে নেন তা সার্চ উৎসগুলোতে পাঠানো হয়। কোনো অ্যানালিটিক্স, বিজ্ঞাপন বা ট্র্যাকিং নেই, অ্যাকাউন্টও লাগে না।</string>
     <string name="privacy_how">আপনার ডেটা কীভাবে রাখা হয়</string>
     <string name="privacy_network">কখন ইন্টারনেট ব্যবহার হয়</string>
-    <string name="privacy_network_body">শুধু huggingface.co থেকে মডেল ডাউনলোডের জন্য, এবং শুধু আপনি ডাউনলোড শুরু করলে। Hugging Face টোকেন দিলে তা শুধু huggingface.co-তে যায়। চ্যাট কখনও নেটওয়ার্কে যায় না: মডেল ইনস্টলের পর এয়ারপ্লেন মোডেও চলবে।</string>
-    <string name="privacy_onboarding">আপনি যা লেখেন, সংযুক্ত করেন বা রেকর্ড করেন সবকিছু এই ফোনেই থাকে। ইন্টারনেট শুধু Hugging Face থেকে এআই মডেল ডাউনলোডের জন্য ব্যবহৃত হয়।</string>
+    <string name="privacy_network_body">শুধু huggingface.co থেকে মডেল ডাউনলোডের জন্য, যখন আপনি ডাউনলোড শুরু করেন (Hugging Face টোকেন দিলে তা শুধু huggingface.co-তে যায়)। আর শুধু সেটিংসে ওয়েব সার্চ চালু করলে: আপনি যে প্রশ্ন সার্চ করেন তার লেখা উইকিপিডিয়া, PubMed ও/অথবা DuckDuckGo-তে পাঠানো হয়, এবং আপনার দেওয়া লিংক খোলা হয়। চ্যাটের আর কিছুই পাঠানো হয় না। ওয়েব সার্চ বন্ধ থাকলে, মডেল ইনস্টল হওয়ার পর এয়ারপ্লেন মোডেও চলে।</string>
+    <string name="privacy_onboarding">আপনি যা লেখেন, যুক্ত করেন বা রেকর্ড করেন সব এই ফোনেই থাকে। ইন্টারনেট ব্যবহার হয় Hugging Face থেকে AI মডেল ডাউনলোডে, আর পরে চালু করলে তবেই ওয়েব সার্চে।</string>
     <string name="privacy_security">গোপনীয়তা ও নিরাপত্তা</string>
     <string name="privacy_storage">স্টোরেজ ও এনক্রিপশন</string>
     <string name="privacy_storage_body">চ্যাটের লেখা ও শিরোনাম Android Keystore-এ রাখা কী দিয়ে AES-256-GCM এনক্রিপ্ট করা হয়। সংযুক্তি অ্যাপের ব্যক্তিগত স্টোরেজে থাকে, যা অ্যান্ড্রয়েডের ফাইল-ভিত্তিক এনক্রিপশনে সুরক্ষিত। ক্লাউড ব্যাকআপ ও ডিভাইস ট্রান্সফার বন্ধ। উত্তর শেয়ার করার আগে সবসময় আপনার অনুমতি চাওয়া হয়।</string>
@@ -262,6 +263,24 @@
     <string name="voice">ভয়েস</string>
     <string name="waiting_network">নেটওয়ার্ক সংযোগের অপেক্ষা…</string>
     <string name="waiting_wifi">ওয়াই-ফাইয়ের অপেক্ষা (মোবাইল ডেটা চালু করতে সেটিংস দেখুন)…</string>
+    <string name="web_access">ওয়েব সার্চ (ঐচ্ছিক)</string>
+    <string name="web_consent_body">গ্লোব বোতাম ব্যবহার করলে আপনার প্রশ্নের লেখা উইকিপিডিয়া, PubMed (মার্কিন ন্যাশনাল লাইব্রেরি অফ মেডিসিন) ও DuckDuckGo-তে পাঠানো হয় (যেগুলো চালু আছে) এবং ফলাফলের পেজ ডাউনলোড হয়। আপনার দেওয়া লিংক খোলা হয়। আপনার চ্যাট, অ্যাটাচমেন্ট বা রেকর্ডিংয়ের আর কিছুই পাঠানো হয় না। নিজের নাম বা পরিচয় প্রকাশ করে এমন কিছু সার্চ করবেন না।</string>
+    <string name="web_consent_ok">চালু করুন</string>
+    <string name="web_consent_title">ওয়েব সার্চ চালু করবেন?</string>
+    <string name="web_enable">ওয়েব সার্চ ও লিংক পড়ার অনুমতি দিন</string>
+    <string name="web_errors">কিছু ওয়েব উৎস কাজ করেনি:
+%1$s</string>
+    <string name="web_general_note">সাধারণ ওয়েব সার্চ কোনো API কী ছাড়াই DuckDuckGo-এর ফলাফলের পেজ পড়ে। পেজ বদলালে বা DuckDuckGo স্বয়ংক্রিয় অনুরোধ আটকে দিলে এটি কাজ বন্ধ করতে পারে। ওয়েব পেজে ভুল থাকতে পারে: PubMed ও সরকারি স্বাস্থ্য সাইটকে অগ্রাধিকার দিন।</string>
+    <string name="web_no_results">এই প্রশ্নের জন্য ওয়েবে কিছু পাওয়া যায়নি।</string>
+    <string name="web_note">শুরুতে বন্ধ থাকে। চালু করলে মেসেজ বক্সের পাশে একটি গ্লোব বোতাম আসবে। গ্লোব চালু থাকলে আপনার প্রশ্ন নিচের উৎসগুলোতে খোঁজা হবে; আপনি যে লিংক দেবেন তা খুলে পড়া হবে। এরপর AI এই ফোনেই উত্তর দেবে এবং অ্যাপ উৎসগুলোর তালিকা দেখাবে।</string>
+    <string name="web_reading">লিংক পড়া হচ্ছে…</string>
+    <string name="web_searching">ওয়েবে খোঁজা হচ্ছে…</string>
+    <string name="web_sources">উৎস</string>
+    <string name="web_src_general">সাধারণ ওয়েব (DuckDuckGo)</string>
+    <string name="web_src_pubmed">PubMed (চিকিৎসা গবেষণাপত্র)</string>
+    <string name="web_src_wikipedia">উইকিপিডিয়া (মুক্ত বিশ্বকোষ)</string>
+    <string name="web_toggle_off">ওয়েব সার্চ বন্ধ</string>
+    <string name="web_toggle_on">পরের মেসেজের জন্য ওয়েব সার্চ চালু</string>
     <string name="welcome_body">আপনার ফোনে চলা একটি ব্যক্তিগত চিকিৎসা এআই সহকারী। স্বাস্থ্য বিষয়ে প্রশ্ন করুন, ল্যাব রিপোর্ট ও প্রেসক্রিপশন বুঝুন এবং মেডিকেল ছবি দেখুন: সবকিছু অফলাইনে, অ্যাকাউন্ট বা ক্লাউড ছাড়াই।</string>
     <string name="welcome_title">PocketMed AI-তে স্বাগতম</string>
     <string name="wifi_only">শুধু ওয়াই-ফাইতে মডেল ডাউনলোড</string>

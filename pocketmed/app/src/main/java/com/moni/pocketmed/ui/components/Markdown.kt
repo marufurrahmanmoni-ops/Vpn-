@@ -18,6 +18,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.LinkAnnotation
+import androidx.compose.ui.text.TextLinkStyles
+import androidx.compose.ui.text.style.TextDecoration
+import androidx.compose.ui.text.withLink
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontFamily
@@ -109,12 +113,22 @@ private fun MdTable(t: MdBlock.Table, color: Color, headerBg: Color) {
     }
 }
 
-/** Inline formatting: **bold**, *italic* / _italic_, `code`, $math$. */
+private val LINK = Regex("""^\[([^\]\n]+)]\((https?://[^\s)]+)\)""")
+
+/** Inline formatting: **bold**, *italic* / _italic_, `code`, $math$, [links](https://…) (open in the browser). */
 fun inline(text: String, codeBg: Color): AnnotatedString = buildAnnotatedString {
     var i = 0
     while (i < text.length) {
         val rest = text.substring(i)
+        val link = if (rest.startsWith("[")) LINK.find(rest) else null
         when {
+            link != null -> {
+                val (label, url) = link.destructured
+                withLink(LinkAnnotation.Url(url, TextLinkStyles(SpanStyle(color = Color(0xFF1E88E5), textDecoration = TextDecoration.Underline)))) {
+                    append(label)
+                }
+                i += link.value.length
+            }
             rest.startsWith("**") && rest.indexOf("**", 2) > 2 -> {
                 val end = rest.indexOf("**", 2)
                 withStyle(SpanStyle(fontWeight = FontWeight.Bold)) { append(inline(rest.substring(2, end), codeBg)) }

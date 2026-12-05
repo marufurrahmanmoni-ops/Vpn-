@@ -30,4 +30,6 @@ class AppContainer(context: Context) {
     val downloader = HttpRangeDownloader(http)
     val models = ModelRepository(app)
     val engine = LlmEngine(app)
+    val pageReader = com.moni.pocketmed.web.PageReader(http)
+    val web = com.moni.pocketmed.web.WebSearch(http, pageReader)
 }

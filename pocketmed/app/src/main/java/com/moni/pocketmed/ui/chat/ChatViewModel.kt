@@ -1,6 +1,11 @@
 package com.moni.pocketmed.ui.chat
 
 import android.app.Application
+import com.moni.pocketmed.core.settings.AppSettings
+import com.moni.pocketmed.web.PageReader
+import com.moni.pocketmed.web.WebContext
+import com.moni.pocketmed.web.WebResult
+import com.moni.pocketmed.web.WebSource
 import com.moni.pocketmed.R
 import android.net.Uri
 import android.os.PowerManager
@@ -107,6 +112,10 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
     val lastStats: StateFlow<GenerationStats?> = c.engine.lastStats
     val recording = MutableStateFlow<Pair<Float, Int>?>(null)
     val speakingId = MutableStateFlow<String?>(null)
+    /** "Search the web" switch in the input bar (only shown when web access is on in Settings). */
+    val webNext = MutableStateFlow(false)
+    /** What the web step is doing, shown in the reply bubble before the model starts. */
+    val webStatus = MutableStateFlow<String?>(null)
 
     private var genJob: Job? = null
     private var recorder: WavRecorder? = null
@@ -328,7 +337,9 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
 
                 // Build this turn's input.
                 val docBudgetChars = (ready.maxTokens * 0.45 * 3.2).toInt()
-                val parts = buildParts(text, atts, docBudgetChars)
+                val hasDocs = atts.any { it.textPath != null }
+                val (webBlock, webSources) = gatherWeb(text, s, if (hasDocs) docBudgetChars / 2 else docBudgetChars)
+                val parts = buildParts(text, atts, if (webBlock.isNotEmpty() && hasDocs) docBudgetChars / 2 else docBudgetChars, webBlock)
                 val turnTokens = parts.sumOf { p ->
                     when (p) {
                         is TurnPart.Text -> ContextWindow.estimateTokens(p.text)
@@ -377,12 +388,13 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
                         c.engine.lastReplyWasOnlyReasoning -> "_(" + app.getString(R.string.reply_only_reasoning) + ")_"
                         else -> "_(no response)_"
                     }
-                }
+                } + (if (status != "error") WebContext.sourcesMarkdown(webSources, app.getString(R.string.web_sources)) else "")
                 withContext(NonCancellable) {
                     c.chats.saveMessage(ChatMessage(UUID.randomUUID().toString(), cid, false, finalText, emptyList(),
                         System.currentTimeMillis(), status, stats))
                 }
             } finally {
+                webStatus.value = null
                 streamingText.value = null
                 generating.value = false
                 loading.value = false
@@ -395,11 +407,53 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
         if (pending.value.isEmpty()) pending.value = atts.map { PendingAttachment(UUID.randomUUID().toString(), it.displayName, false, it) }
     }
 
-    private fun buildParts(text: String, atts: List<ProcessedAttachment>, docBudgetChars: Int): List<TurnPart> {
+    /**
+     * Web step of a turn: reads links in the message and, when the web switch is on, searches the
+     * enabled sources. Runs only when web access is on in Settings. Failures become a notice; the
+     * model then answers without them.
+     */
+    private suspend fun gatherWeb(text: String, s: AppSettings, budgetChars: Int): Pair<String, List<WebContext.Source>> {
+        if (!s.webEnabled) return "" to emptyList()
+        val app = getApplication<Application>()
+        val urls = PageReader.findUrls(text).take(3)
+        val sources = buildSet {
+            if (s.webWikipedia) add(WebSource.WIKIPEDIA)
+            if (s.webPubmed) add(WebSource.PUBMED)
+            if (s.webGeneral) add(WebSource.WEB)
+        }
+        val query = urls.fold(text) { t, u -> t.replace(u, " ") }.replace(Regex("\\s+"), " ").trim().take(200)
+        val doSearch = webNext.value && query.isNotBlank() && sources.isNotEmpty()
+        if (urls.isEmpty() && !doSearch) return "" to emptyList()
+
+        streamingText.value = ""
+        val results = mutableListOf<WebResult>()
+        val errors = mutableListOf<String>()
+        if (urls.isNotEmpty()) {
+            webStatus.value = app.getString(R.string.web_reading)
+            urls.forEach { u ->
+                runCatching { c.pageReader.read(u) }
+                    .onSuccess { results += WebResult(WebSource.WEB, it.title, it.url, "", it.text) }
+                    .onFailure { errors += "$u: ${it.message ?: it.javaClass.simpleName}" }
+            }
+        }
+        if (doSearch) {
+            webStatus.value = app.getString(R.string.web_searching)
+            val bengali = text.any { it in '\u0980'..'\u09FF' }
+            val out = c.web.search(query, sources, bengali)
+            results += out.results
+            errors += out.errors
+            if (out.results.isEmpty() && out.errors.isEmpty()) errors += app.getString(R.string.web_no_results)
+        }
+        webStatus.value = null
+        if (errors.isNotEmpty()) notice.value = ChatNotice.Info(app.getString(R.string.web_errors, errors.joinToString("\n")))
+        return WebContext.prompt(results, budgetChars)
+    }
+
+    private fun buildParts(text: String, atts: List<ProcessedAttachment>, docBudgetChars: Int, webBlock: String = ""): List<TurnPart> {
         val parts = mutableListOf<TurnPart>()
         val docs = atts.filter { it.textPath != null }
         val perDoc = if (docs.isEmpty()) 0 else docBudgetChars / docs.size
-        val sb = StringBuilder()
+        val sb = StringBuilder(webBlock)
         atts.forEach { a ->
             when {
                 a.textPath != null -> {

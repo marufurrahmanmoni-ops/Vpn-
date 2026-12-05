@@ -49,6 +49,7 @@ import androidx.compose.material.icons.filled.FolderOpen
 import androidx.compose.material.icons.filled.Image
 import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material.icons.filled.Mic
+import androidx.compose.material.icons.filled.Language
 import androidx.compose.material.icons.filled.PhotoCamera
 import androidx.compose.material.icons.filled.PhotoLibrary
 import androidx.compose.material.icons.filled.PictureAsPdf
@@ -69,6 +70,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconToggleButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
@@ -125,6 +127,7 @@ fun ChatScreen(vm: ChatViewModel, navigate: (String) -> Unit) {
     val scope = rememberCoroutineScope()
     val messages by vm.messages.collectAsState()
     val streaming by vm.streamingText.collectAsState()
+    val webStatus by vm.webStatus.collectAsState()
     val generating by vm.generating.collectAsState()
     val loading by vm.loading.collectAsState()
     val engine by vm.engineState.collectAsState()
@@ -194,7 +197,7 @@ fun ChatScreen(vm: ChatViewModel, navigate: (String) -> Unit) {
                                     MessageBubble(vm, m, isLastModel = !m.fromUser && m.id == messages.lastOrNull { !it.fromUser }?.id && !generating)
                                 }
                                 streaming?.let { s ->
-                                    item(key = "streaming") { StreamingBubble(s) }
+                                    item(key = "streaming") { StreamingBubble(s, webStatus) }
                                 }
                             }
                         }
@@ -296,13 +299,13 @@ private fun EmptyState(onPrompt: (String) -> Unit, onAttach: () -> Unit, onVoice
 }
 
 @Composable
-private fun StreamingBubble(text: String) {
+private fun StreamingBubble(text: String, webStatus: String?) {
     Column(Modifier.fillMaxWidth()) {
         if (text.isEmpty()) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 CircularProgressIndicator(Modifier.size(16.dp), strokeWidth = 2.dp)
                 Spacer(Modifier.width(8.dp))
-                Text(stringResource(R.string.thinking), style = MaterialTheme.typography.bodyMedium,
+                Text(webStatus ?: stringResource(R.string.thinking), style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         } else MarkdownText(text + " ▍")
@@ -478,10 +481,19 @@ private fun InputBar(vm: ChatViewModel, generating: Boolean, onPlus: () -> Unit)
             }
             Row(verticalAlignment = Alignment.Bottom) {
                 IconButton(onClick = onPlus) { Icon(Icons.Default.Add, stringResource(R.string.attach)) }
+                val webOn by vm.settings.collectAsState()
+                val webNext by vm.webNext.collectAsState()
+                if (webOn?.webEnabled == true) {
+                    IconToggleButton(checked = webNext, onCheckedChange = { vm.webNext.value = it }) {
+                        Icon(Icons.Default.Language,
+                            stringResource(if (webNext) R.string.web_toggle_on else R.string.web_toggle_off),
+                            tint = if (webNext) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                }
                 TextField(
                     value = text, onValueChange = { vm.input.value = it },
                     modifier = Modifier.weight(1f),
-                    placeholder = { Text(stringResource(R.string.input_hint)) },
+                    placeholder = { Text(stringResource(if (vm.webNext.collectAsState().value) R.string.input_hint_web else R.string.input_hint)) },
                     maxLines = 6,
                     shape = RoundedCornerShape(24.dp),
                     colors = TextFieldDefaults.colors(

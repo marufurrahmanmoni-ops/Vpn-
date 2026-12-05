@@ -2,7 +2,8 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
 
-    <!-- INTERNET is used ONLY to download models from Hugging Face. Medical data never leaves the device. -->
+    <!-- INTERNET: model downloads from Hugging Face, and optional web search the user turns on in Settings
+         (only the searched question is sent). Chats, attachments and recordings never leave the device. -->
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />

@@ -142,6 +142,54 @@ object ModelCatalog {
     )
 
     /**
+     * Best free on-device models for answering from web search results (tested with real Wikipedia,
+     * PubMed and DuckDuckGo results: both answered correctly and cited the sources as [1], [2] …).
+     * Apache 2.0, ungated, published by litert-community; pinned to a commit and SHA-256.
+     */
+    val QWEN_3_5_4B = ModelSpec(
+        id = "qwen3.5-4b",
+        displayName = "Qwen3.5 4B — best for web search (general)",
+        repo = "litert-community/Qwen3.5-4B",
+        fileName = "Qwen3.5-4B_mixed_int4_gpu_composite_v0200.litertlm",
+        sizeBytes = 2_698_231_808,
+        gated = false,
+        medical = false,
+        modalities = setOf(Modality.TEXT),
+        baseModel = "Qwen/Qwen3.5-4B",
+        format = "LiteRT-LM (.litertlm), mixed 4-bit, made for LiteRT-LM 0.20, text only",
+        minRamGb = 5.5,
+        recommendedRamGb = 7.0,
+        minPhoneGb = 6,
+        recommendedPhoneGb = 8,
+        revision = "fbb2224ddec0ae5e4c834547c2e2fc326736477a",
+        pinnedSha256 = "50bdbc9196d24b427e8b36175bec357dcb5200986f331f5ecd77ded009c187ef",
+        maxContextTokens = 4096,
+        notes = "Free, no login, Apache 2.0. Strong at reading web results and citing them. Not medically " +
+            "tuned: turn on web search so it answers from Wikipedia and PubMed.",
+    )
+
+    val GEMMA_4_E4B = ModelSpec(
+        id = "gemma-4-e4b-it",
+        displayName = "Gemma 4 E4B — web search, images, audio (general)",
+        repo = "litert-community/gemma-4-E4B-it-litert-lm",
+        fileName = "gemma-4-E4B-it.litertlm",
+        sizeBytes = 3_659_530_240,
+        gated = false,
+        medical = false,
+        modalities = setOf(Modality.TEXT, Modality.IMAGE, Modality.AUDIO),
+        baseModel = "google/gemma-4-E4B-it",
+        format = "LiteRT-LM (.litertlm)",
+        minRamGb = 7.0,
+        recommendedRamGb = 10.5,
+        minPhoneGb = 8,
+        recommendedPhoneGb = 12,
+        revision = "f254b5ba6e36f7d89cc7892e268e9877bc20f0a0",
+        pinnedSha256 = "0b2a8980ce155fd97673d8e820b4d29d9c7d99b8fa6806f425d969b145bd52e0",
+        notes = "Free, no login, Apache 2.0. Reads web results and cites them, and also reads images and " +
+            "audio. Not medically tuned: turn on web search so it answers from Wikipedia and PubMed.",
+    )
+
+    /**
      * DeepSeek. The newest DeepSeek release (V4.1-Flash, 763B parameters) cannot run on a phone; the newest
      * official DeepSeek models small enough are the R1 distills, converted to LiteRT-LM by litert-community.
      * MIT licence, ungated. Pinned to a commit because litert-community has replaced these files before.
@@ -202,7 +250,8 @@ object ModelCatalog {
     const val HAI_DEF_TERMS = "https://developers.google.com/health-ai-developer-foundations/terms"
 
     val all: List<ModelSpec> = listOf(
-        MEDGEMMA_2_E4B, MEDGEMMA_15_4B_FREE, MEDGEMMA_2_E4B_TENSOR_G6, GEMMA_4_E2B, DEEPSEEK_R1_1_5B, DEEPSEEK_R1_7B,
+        MEDGEMMA_2_E4B, MEDGEMMA_15_4B_FREE, QWEN_3_5_4B, GEMMA_4_E4B, MEDGEMMA_2_E4B_TENSOR_G6, GEMMA_4_E2B,
+        DEEPSEEK_R1_1_5B, DEEPSEEK_R1_7B,
     )
 
     fun byId(id: String): ModelSpec? = all.firstOrNull { it.id == id }

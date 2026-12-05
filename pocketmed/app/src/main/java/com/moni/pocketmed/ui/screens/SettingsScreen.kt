@@ -15,6 +15,9 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -120,6 +123,29 @@ fun SettingsScreen(c: AppContainer, onBack: () -> Unit, navigate: (String) -> Un
             Slider(s.speechRate, { v -> change { it.copy(speechRate = (v * 10).toInt() / 10f) } }, valueRange = 0.5f..2f)
             Text(stringResource(R.string.tts_note), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
+
+        var askWeb by rememberSaveable { mutableStateOf(false) }
+        SectionCard(stringResource(R.string.web_access)) {
+            SwitchRow(stringResource(R.string.web_enable), s.webEnabled) { v ->
+                if (v) askWeb = true else change { it.copy(webEnabled = false) }
+            }
+            Text(stringResource(R.string.web_note), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            if (s.webEnabled) {
+                SwitchRow(stringResource(R.string.web_src_wikipedia), s.webWikipedia) { v -> change { it.copy(webWikipedia = v) } }
+                SwitchRow(stringResource(R.string.web_src_pubmed), s.webPubmed) { v -> change { it.copy(webPubmed = v) } }
+                SwitchRow(stringResource(R.string.web_src_general), s.webGeneral) { v -> change { it.copy(webGeneral = v) } }
+                Text(stringResource(R.string.web_general_note), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+        }
+        if (askWeb) androidx.compose.material3.AlertDialog(
+            onDismissRequest = { askWeb = false },
+            title = { Text(stringResource(R.string.web_consent_title)) },
+            text = { Text(stringResource(R.string.web_consent_body)) },
+            confirmButton = { androidx.compose.material3.TextButton(onClick = {
+                askWeb = false; change { it.copy(webEnabled = true) }
+            }) { Text(stringResource(R.string.web_consent_ok)) } },
+            dismissButton = { androidx.compose.material3.TextButton(onClick = { askWeb = false }) { Text(stringResource(R.string.cancel)) } },
+        )
 
         SectionCard(stringResource(R.string.downloads)) {
             SwitchRow(stringResource(R.string.wifi_only), s.wifiOnlyDownloads) { v -> change { it.copy(wifiOnlyDownloads = v) } }

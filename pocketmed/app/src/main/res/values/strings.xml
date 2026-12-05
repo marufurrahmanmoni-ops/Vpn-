@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="about">About</string>
-    <string name="about_body">PocketMed AI is an offline-first medical information assistant. It runs Google\'s MedGemma model entirely on your phone with Google LiteRT-LM: your questions, reports, images and voice notes are processed on the device and are never uploaded. The internet is used only to download models.</string>
+    <string name="about_body">PocketMed AI is an offline-first medical information assistant. It runs AI models such as Google\'s MedGemma entirely on your phone with Google LiteRT-LM: your questions, reports, images and voice notes are processed on the device. The internet is used to download models and, only if you turn it on, for web search.</string>
     <string name="active">Active</string>
     <string name="apache_note">Full licence texts: Apache License 2.0 at apache.org/licenses/LICENSE-2.0. MedGemma is subject to the Health AI Developer Foundations terms of use, which you accept on Hugging Face before downloading.</string>
     <string name="app_cpu">App CPU usage</string>
@@ -104,6 +104,7 @@
     <string name="imported_note">Imported file. Its capabilities could not be verified, so only text is enabled.</string>
     <string name="inference">Model and inference</string>
     <string name="input_hint">Ask a medical question…</string>
+    <string name="input_hint_web">Ask and search the web…</string>
     <string name="installed_models">Installed models</string>
     <string name="integrity">Integrity</string>
     <string name="integrity_imported">Imported (not checked against the Hub)</string>
@@ -171,11 +172,11 @@
     <string name="performance_mode">Performance mode</string>
     <string name="pin">Pin</string>
     <string name="prefill_speed">Prompt processing speed</string>
-    <string name="privacy_body">All AI inference runs on this phone. Your messages, reports, images and recordings are processed locally and are never uploaded. There are no analytics, ads or tracking SDKs, and no account is needed.</string>
+    <string name="privacy_body">All AI inference runs on this phone. Your messages, reports, images and recordings are processed locally and are never uploaded. The one exception is optional: if you turn on web search, the questions you choose to search are sent to the search sources. There are no analytics, ads or tracking SDKs, and no account is needed.</string>
     <string name="privacy_how">How your data is handled</string>
     <string name="privacy_network">When the internet is used</string>
-    <string name="privacy_network_body">Only to download models from huggingface.co, and only when you start a download. If you add a Hugging Face token, it is sent only to huggingface.co. Chats never touch the network: airplane mode is fine once a model is installed.</string>
-    <string name="privacy_onboarding">Everything you type, attach or record stays on this phone. The internet is used only to download AI models from Hugging Face.</string>
+    <string name="privacy_network_body">To download models from huggingface.co, only when you start a download (a Hugging Face token, if you add one, goes only to huggingface.co). And, only if you turn on web search in Settings: the text of a question you search is sent to Wikipedia, PubMed and/or DuckDuckGo, and links you paste are opened. Nothing else from your chats is sent. With web search off, airplane mode is fine once a model is installed.</string>
+    <string name="privacy_onboarding">Everything you type, attach or record stays on this phone. The internet is used to download AI models from Hugging Face, and for web search only if you turn it on later.</string>
     <string name="privacy_security">Privacy and security</string>
     <string name="privacy_storage">Storage and encryption</string>
     <string name="privacy_storage_body">Chat text and titles are encrypted with AES-256-GCM using a key held in the Android Keystore. Attachments are kept in the app\'s private storage, protected by Android\'s file-based encryption. Cloud backup and device transfer are disabled for all app data. Sharing a response always asks for your confirmation first.</string>
@@ -264,6 +265,24 @@
     <string name="voice">Voice</string>
     <string name="waiting_network">Waiting for a network connection…</string>
     <string name="waiting_wifi">Waiting for Wi‑Fi (change in Settings to allow mobile data)…</string>
+    <string name="web_access">Web search (optional)</string>
+    <string name="web_consent_body">When you use the globe button, the text of your question is sent to Wikipedia, PubMed (US National Library of Medicine) and DuckDuckGo, whichever are switched on, and the result pages are downloaded. Links you paste are opened. Nothing else from your chats, attachments or recordings is sent. Do not search for names or other details that identify you.</string>
+    <string name="web_consent_ok">Turn on</string>
+    <string name="web_consent_title">Turn on web search?</string>
+    <string name="web_enable">Allow web search and reading links</string>
+    <string name="web_errors">Some web sources failed:
+%1$s</string>
+    <string name="web_general_note">General web search reads DuckDuckGo\'s results page without an API key. It can stop working if the page changes or if DuckDuckGo blocks automated requests. Web pages can be wrong: prefer PubMed and official health sites.</string>
+    <string name="web_no_results">The web search found nothing for this question.</string>
+    <string name="web_note">Off by default. When on, a globe button appears next to the message box. With the globe on, your question is searched on the sources below; links you paste are opened and read. The AI then answers on this phone and the app lists the sources.</string>
+    <string name="web_reading">Reading the link…</string>
+    <string name="web_searching">Searching the web…</string>
+    <string name="web_sources">Sources</string>
+    <string name="web_src_general">General web (DuckDuckGo)</string>
+    <string name="web_src_pubmed">PubMed (medical research papers)</string>
+    <string name="web_src_wikipedia">Wikipedia (free encyclopedia)</string>
+    <string name="web_toggle_off">Web search off</string>
+    <string name="web_toggle_on">Web search on for the next message</string>
     <string name="welcome_body">A private medical AI assistant that runs on your phone. Ask health questions, understand lab reports and prescriptions, and look at medical images: all offline, with no account and no cloud.</string>
     <string name="welcome_title">Welcome to PocketMed AI</string>
     <string name="wifi_only">Download models on Wi‑Fi only</string>

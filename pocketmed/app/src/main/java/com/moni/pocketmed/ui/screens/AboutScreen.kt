@@ -78,7 +78,9 @@ fun LicensesScreen(onBack: () -> Unit) {
         Lib("OkHttp", "Apache License 2.0", "Model downloads"),
         Lib("Coil", "Apache License 2.0", "Image thumbnails"),
         Lib("MedGemma 2 model weights (Google)", "Health AI Developer Foundations terms of use", "Downloaded by the user; not bundled"),
-        Lib("Gemma 4 model weights (Google)", "Licence shown on the Hugging Face model card", "Downloaded by the user; not bundled"),
+        Lib("Gemma 4 model weights (Google)", "Apache License 2.0", "Downloaded by the user; not bundled"),
+        Lib("Qwen3.5 model weights (Alibaba Qwen)", "Apache License 2.0", "Downloaded by the user; not bundled"),
+        Lib("jsoup", "MIT License", "Reading web pages and search results"),
         Lib("DeepSeek R1 Distill model weights (DeepSeek)", "MIT License", "Downloaded by the user; not bundled"),
     )
     ScreenScaffold(stringResource(R.string.open_source_licenses), onBack) {

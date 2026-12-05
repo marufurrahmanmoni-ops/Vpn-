@@ -38,6 +38,11 @@ data class AppSettings(
     val pdfMaxPages: Int = 6,
     val wifiOnlyDownloads: Boolean = true,
     val speechRate: Float = 1f,
+    /** Web search and reading links. Off by default: the app is offline unless the user turns this on. */
+    val webEnabled: Boolean = false,
+    val webWikipedia: Boolean = true,
+    val webPubmed: Boolean = true,
+    val webGeneral: Boolean = true,
 )
 
 class SettingsRepository(private val context: Context, private val crypto: CryptoBox) {
@@ -61,6 +66,10 @@ class SettingsRepository(private val context: Context, private val crypto: Crypt
         val wifiOnly = booleanPreferencesKey("wifi_only")
         val speechRate = floatPreferencesKey("speech_rate")
         val hfToken = stringPreferencesKey("hf_token_enc")
+        val web = booleanPreferencesKey("web_enabled")
+        val webWiki = booleanPreferencesKey("web_wikipedia")
+        val webPubmed = booleanPreferencesKey("web_pubmed")
+        val webGeneral = booleanPreferencesKey("web_general")
     }
 
     val settings: Flow<AppSettings> = context.dataStore.data.map { p -> p.toSettings() }
@@ -85,6 +94,10 @@ class SettingsRepository(private val context: Context, private val crypto: Crypt
         pdfMaxPages = this[K.pdfPages] ?: 6,
         wifiOnlyDownloads = this[K.wifiOnly] ?: true,
         speechRate = this[K.speechRate] ?: 1f,
+        webEnabled = this[K.web] ?: false,
+        webWikipedia = this[K.webWiki] ?: true,
+        webPubmed = this[K.webPubmed] ?: true,
+        webGeneral = this[K.webGeneral] ?: true,
     )
 
     suspend fun update(transform: (AppSettings) -> AppSettings) {
@@ -107,6 +120,10 @@ class SettingsRepository(private val context: Context, private val crypto: Crypt
             p[K.pdfPages] = n.pdfMaxPages
             p[K.wifiOnly] = n.wifiOnlyDownloads
             p[K.speechRate] = n.speechRate
+            p[K.web] = n.webEnabled
+            p[K.webWiki] = n.webWikipedia
+            p[K.webPubmed] = n.webPubmed
+            p[K.webGeneral] = n.webGeneral
         }
     }
 
