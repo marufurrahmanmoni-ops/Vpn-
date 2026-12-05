@@ -1,6 +1,7 @@
 package com.moni.pocketmed.ui.chat
 
 import android.app.Application
+import com.moni.pocketmed.R
 import android.net.Uri
 import android.os.PowerManager
 import android.speech.tts.TextToSpeech
@@ -341,7 +342,7 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
                     val prior = c.chats.messageList(cid).filter { it.id != userMsg.id && it.status != "error" }
                     val history = prior.map { m -> historyTurn(m) }
                     val system = SystemPrompt.build(ready.model.meta.medical, preferBengali())
-                    val budget = ready.maxTokens - turnTokens - s.maxOutputTokens - ContextWindow.estimateTokens(system)
+                    val budget = ready.maxTokens - turnTokens - ContextWindow.outputCap(s.maxOutputTokens, ready.maxTokens) - ContextWindow.estimateTokens(system)
                     val (kept, dropped) = ContextWindow.fit(history, budget.coerceAtLeast(0))
                     if (dropped > 0) notice.value = ChatNotice.Info("Older messages ($dropped) no longer fit in the context window and were left out.")
                     c.engine.startConversation(cid, system, kept, s)
@@ -369,7 +370,14 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
                         it.decodeTokens, it.decodeTokensPerSec, it.prefillTokensPerSec, it.contextTokensUsed, it.contextTokensMax,
                         ready.model.meta.displayName))
                 }
-                val finalText = sb.toString().ifEmpty { if (status == "cancelled") "_(stopped)_" else "_(no response)_" }
+                val app = getApplication<Application>()
+                val finalText = sb.toString().ifEmpty {
+                    when {
+                        status == "cancelled" -> "_(stopped)_"
+                        c.engine.lastReplyWasOnlyReasoning -> "_(" + app.getString(R.string.reply_only_reasoning) + ")_"
+                        else -> "_(no response)_"
+                    }
+                }
                 withContext(NonCancellable) {
                     c.chats.saveMessage(ChatMessage(UUID.randomUUID().toString(), cid, false, finalText, emptyList(),
                         System.currentTimeMillis(), status, stats))

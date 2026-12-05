@@ -40,15 +40,16 @@ class DownloadWorker(appContext: Context, params: WorkerParameters) : CoroutineW
 
         runCatching { setForeground(foregroundInfo(spec, 0, spec.sizeBytes, 0)) }
 
-        // Expected SHA-256 from the Hub's LFS metadata. Optional: absence falls back to a size check.
-        val remote = runCatching {
-            container.hfApi.listFiles(spec.repo, token).firstOrNull { it.path == spec.fileName }
+        // Expected SHA-256: pinned in the catalog (mirrors), else the Hub's LFS metadata.
+        // With neither, verification falls back to the exact byte size.
+        val remote = if (spec.pinnedSha256 != null) null else runCatching {
+            container.hfApi.listFiles(spec.repo, token, spec.revision).firstOrNull { it.path == spec.fileName }
         }
-        remote.exceptionOrNull()?.let { e ->
+        remote?.exceptionOrNull()?.let { e ->
             if (e is GatedModelException) return gatedFailure(spec)
         }
-        val expectedSha = remote.getOrNull()?.sha256
-        val expectedSize = remote.getOrNull()?.size?.takeIf { it > 0 } ?: spec.sizeBytes
+        val expectedSha = spec.pinnedSha256 ?: remote?.getOrNull()?.sha256
+        val expectedSize = remote?.getOrNull()?.size?.takeIf { it > 0 } ?: spec.sizeBytes
 
         var lastBytes = if (part.exists()) part.length() else 0L
         var lastTime = System.nanoTime()

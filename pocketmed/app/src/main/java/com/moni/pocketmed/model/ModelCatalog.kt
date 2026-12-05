@@ -27,8 +27,18 @@ data class ModelSpec(
     val requiredSoc: String? = null,
     val experimental: Boolean = false,
     val notes: String = "",
+    /** Git commit to download from. A commit id makes the file immutable even if the repo changes. */
+    val revision: String = "main",
+    /** SHA-256 the file must have. When set it overrides the hash the Hub reports. */
+    val pinnedSha256: String? = null,
+    /** For third-party mirrors: the official repository the file was copied from. */
+    val mirrorOf: String? = null,
+    /** Licence the user must accept in the app before the download starts. */
+    val termsUrl: String? = null,
+    /** Context length the file was converted with; null when it is larger than any setting the app uses. */
+    val maxContextTokens: Int? = null,
 ) {
-    val url: String get() = "https://huggingface.co/$repo/resolve/main/$fileName"
+    val url: String get() = "https://huggingface.co/$repo/resolve/$revision/$fileName"
     val pageUrl: String get() = "https://huggingface.co/$repo"
 }
 
@@ -49,6 +59,7 @@ object ModelCatalog {
         recommendedRamGb = 11.0,
         minPhoneGb = 8,
         recommendedPhoneGb = 12,
+        termsUrl = HAI_DEF_TERMS,
         notes = "Primary model. Gated: accept the Health AI Developer Foundations terms on Hugging Face, " +
             "then add a read token in the Model Manager.",
     )
@@ -69,8 +80,40 @@ object ModelCatalog {
         minPhoneGb = 12,
         recommendedPhoneGb = 12,
         requiredSoc = "Tensor G6",
+        termsUrl = HAI_DEF_TERMS,
         experimental = true,
         notes = "Only for Pixel phones with Tensor G6. If NPU initialisation fails, use the standard build.",
+    )
+
+    /**
+     * Free, no-login MedGemma. A third-party, ungated mirror of the official
+     * litert-community/MedGemma-1.5-4B-IT file (same name, same 2,583,871,056-byte size).
+     * Pinned to one commit and to the file's SHA-256, so the mirror owner cannot swap the file later.
+     * Redistribution is allowed by the HAI-DEF terms, which the user accepts in the app first.
+     */
+    val MEDGEMMA_15_4B_FREE = ModelSpec(
+        id = "medgemma-1.5-4b-it-free",
+        displayName = "MedGemma 1.5 4B — free, no login",
+        repo = "rajpraz/medgemma-1.5-4b-it-litert",
+        fileName = "medgemma-1.5-4b-it_q4_block32_ekv2048.litertlm",
+        sizeBytes = 2_583_871_056,
+        gated = false,
+        medical = true,
+        modalities = setOf(Modality.TEXT),
+        baseModel = "google/medgemma-1.5-4b-it",
+        format = "LiteRT-LM (.litertlm), 4-bit, text only",
+        minRamGb = 5.5,
+        recommendedRamGb = 7.0,
+        minPhoneGb = 6,
+        recommendedPhoneGb = 8,
+        revision = "2535656aee48059ddc947c8a81a09866fce01f0d",
+        pinnedSha256 = "6778edd3137104d8b47f65b24dbc21c8eecb0329c987a3d64bd2fba201e6bf51",
+        mirrorOf = "litert-community/MedGemma-1.5-4B-IT",
+        termsUrl = HAI_DEF_TERMS,
+        maxContextTokens = 2048, // "ekv2048"; the runtime reports the same static limit
+        notes = "Free download, no Hugging Face account or token. Older than MedGemma 2 and text only " +
+            "(no images or audio). Community mirror of the official Google LiteRT file, pinned to a fixed " +
+            "version and checked with SHA-256 after download.",
     )
 
     val GEMMA_4_E2B = ModelSpec(
@@ -92,7 +135,9 @@ object ModelCatalog {
             "answers are less reliable for medical questions.",
     )
 
-    val all: List<ModelSpec> = listOf(MEDGEMMA_2_E4B, MEDGEMMA_2_E4B_TENSOR_G6, GEMMA_4_E2B)
+    const val HAI_DEF_TERMS = "https://developers.google.com/health-ai-developer-foundations/terms"
+
+    val all: List<ModelSpec> = listOf(MEDGEMMA_2_E4B, MEDGEMMA_15_4B_FREE, MEDGEMMA_2_E4B_TENSOR_G6, GEMMA_4_E2B)
 
     fun byId(id: String): ModelSpec? = all.firstOrNull { it.id == id }
 

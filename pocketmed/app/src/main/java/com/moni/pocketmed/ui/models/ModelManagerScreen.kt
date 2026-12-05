@@ -178,11 +178,19 @@ private fun CatalogCard(
     val scope = rememberCoroutineScope()
     val state by c.models.downloadState(spec).collectAsState(initial = DownloadState.Idle)
     var confirmDelete by remember { mutableStateOf(false) }
+    var askTerms by remember { mutableStateOf(false) }
+    // Medical models: the user accepts Google's HAI-DEF terms in the app before every first download.
+    val begin: () -> Unit = {
+        if (spec.gated && !hasToken) onMessage(res.getString(R.string.need_token))
+        else if (spec.termsUrl != null) askTerms = true
+        else c.models.startDownload(spec, wifiOnly)?.let(onMessage)
+    }
     SectionCard(spec.displayName) {
         FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             Badge(if (spec.medical) stringResource(R.string.badge_medical) else stringResource(R.string.badge_general),
                 if (spec.medical) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.tertiaryContainer)
             if (spec.gated) Badge(stringResource(R.string.badge_gated))
+            else if (spec.medical) Badge(stringResource(R.string.badge_free), MaterialTheme.colorScheme.secondaryContainer)
             if (spec.experimental) Badge(stringResource(R.string.badge_experimental), MaterialTheme.colorScheme.errorContainer)
             spec.requiredSoc?.let { Badge("NPU · $it") }
             spec.modalities.forEach { Badge(it.name.lowercase()) }
@@ -191,6 +199,7 @@ private fun CatalogCard(
         KeyValue(stringResource(R.string.format), spec.format)
         KeyValue(stringResource(R.string.ram_needed), stringResource(R.string.ram_phone, spec.minPhoneGb, spec.recommendedPhoneGb))
         KeyValue(stringResource(R.string.source), spec.repo)
+        spec.mirrorOf?.let { KeyValue(stringResource(R.string.mirror_of), it) }
         val compat = when {
             ramGb < spec.minRamGb -> stringResource(R.string.compat_no, ramGb)
             ramGb < spec.recommendedRamGb -> stringResource(R.string.compat_maybe)
@@ -262,10 +271,7 @@ private fun CatalogCard(
                     }
                 }
                 DownloadState.Idle -> Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Button(onClick = {
-                        if (spec.gated && !hasToken) onMessage(res.getString(R.string.need_token))
-                        else c.models.startDownload(spec, wifiOnly)?.let(onMessage)
-                    }) { Text(stringResource(R.string.download)) }
+                    Button(onClick = begin) { Text(stringResource(R.string.download)) }
                     if (spec.gated) TextButton(onClick = {
                         ctx.startActivity(Intent(Intent.ACTION_VIEW, spec.pageUrl.toUri()))
                     }) { Text(stringResource(R.string.open_licence)) }
@@ -273,6 +279,21 @@ private fun CatalogCard(
             }
         }
     }
+    if (askTerms) AlertDialog(
+        onDismissRequest = { askTerms = false },
+        title = { Text(stringResource(R.string.terms_title)) },
+        text = { Text(stringResource(R.string.terms_body)) },
+        confirmButton = { TextButton(onClick = {
+            askTerms = false
+            c.models.startDownload(spec, wifiOnly)?.let(onMessage)
+        }) { Text(stringResource(R.string.terms_agree)) } },
+        dismissButton = { Row {
+            TextButton(onClick = { ctx.startActivity(Intent(Intent.ACTION_VIEW, spec.termsUrl!!.toUri())) }) {
+                Text(stringResource(R.string.terms_read))
+            }
+            TextButton(onClick = { askTerms = false }) { Text(stringResource(R.string.cancel)) }
+        } },
+    )
     if (confirmDelete) AlertDialog(
         onDismissRequest = { confirmDelete = false },
         title = { Text(stringResource(R.string.delete_model_q)) },

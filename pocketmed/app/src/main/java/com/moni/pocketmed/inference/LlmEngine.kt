@@ -103,7 +103,11 @@ class LlmEngine(private val context: Context) {
         withContext(dispatcher) {
             closeAllLocked()
             runCatching { ExperimentalFlags.enableBenchmark = true }
-            val maxTokens = ContextWindow.contextTokensFor(settings.performanceMode.name, device.totalRamGb, settings.contextTokens)
+            // Never ask for more context than the file was converted with (e.g. 2048 for MedGemma 1.5 ekv2048).
+            val maxTokens = minOf(
+                ContextWindow.contextTokensFor(settings.performanceMode.name, device.totalRamGb, settings.contextTokens),
+                model.spec?.maxContextTokens ?: Int.MAX_VALUE,
+            )
             val threads = when (settings.performanceMode) {
                 PerformanceMode.BATTERY_SAVER -> 2
                 PerformanceMode.LOW_MEMORY -> minOf(4, device.cpuCores)
@@ -217,7 +221,7 @@ class LlmEngine(private val context: Context) {
                             topP = settings.topP.toDouble(),
                             temperature = settings.temperature.toDouble(),
                         ),
-                        maxOutputToken = settings.maxOutputTokens,
+                        maxOutputToken = ContextWindow.outputCap(settings.maxOutputTokens, ready?.maxTokens ?: Int.MAX_VALUE),
                     )
                 )
                 conversationKey = key
@@ -243,14 +247,17 @@ class LlmEngine(private val context: Context) {
         val start = System.nanoTime()
         var first = -1L
         isGenerating = true
+        lastReplyWasOnlyReasoning = false
+        val thoughts = ThoughtFilter()
         try {
             conv.sendMessageAsync(contents).collect { msg ->
-                val delta = msg.contents.contents.filterIsInstance<Content.Text>().joinToString("") { it.text }
-                if (delta.isNotEmpty()) {
-                    if (first < 0) first = System.nanoTime()
-                    emit(delta)
-                }
+                val raw = msg.contents.contents.filterIsInstance<Content.Text>().joinToString("") { it.text }
+                if (raw.isNotEmpty() && first < 0) first = System.nanoTime() // first token, even if it is reasoning
+                val delta = thoughts.feed(raw)
+                if (delta.isNotEmpty()) emit(delta)
             }
+            thoughts.finish().takeIf { it.isNotEmpty() }?.let { emit(it) }
+            lastReplyWasOnlyReasoning = thoughts.thoughtChars > 0 && thoughts.inThought
         } finally {
             isGenerating = false
             val bench = runCatching { conv.getBenchmarkInfo() }.getOrNull()
@@ -268,6 +275,10 @@ class LlmEngine(private val context: Context) {
             if (used != null && used > ready.maxTokens * 0.85) conversationStale = true
         }
     }.flowOn(dispatcher)
+
+    /** True when the last reply ended inside the reasoning section (it ran out of output length). */
+    @Volatile var lastReplyWasOnlyReasoning = false
+        private set
 
     /** Stops generation. The runtime conversation is rebuilt from saved history before the next turn. */
     fun cancel() {

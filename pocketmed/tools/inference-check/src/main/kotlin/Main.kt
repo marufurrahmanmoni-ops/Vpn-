@@ -11,14 +11,17 @@ import javax.imageio.ImageIO
 @OptIn(ExperimentalApi::class)
 fun main(args: Array<String>) = runBlocking {
     val modelPath = args[0]
+    // --text-only: like the app does for text-only models (e.g. MedGemma 1.5 4B), no vision/audio
+    // backends and the file's 2048-token context. Enabling them on such a file fails at createConversation.
+    val textOnly = "--text-only" in args
     ExperimentalFlags.enableBenchmark = true
     val cfg = EngineConfig(
         modelPath = modelPath,
         backend = Backend.CPU(threadCount = 8),
-        visionBackend = Backend.CPU(threadCount = 8),
-        audioBackend = Backend.CPU(threadCount = 8),
-        maxNumTokens = 4096,
-        maxNumImages = 8,
+        visionBackend = if (textOnly) null else Backend.CPU(threadCount = 8),
+        audioBackend = if (textOnly) null else Backend.CPU(threadCount = 8),
+        maxNumTokens = if (textOnly) 2048 else 4096,
+        maxNumImages = if (textOnly) null else 8,
         cacheDir = File(System.getProperty("java.io.tmpdir"), "litertlm-cache").path,
     )
     File(cfg.cacheDir!!).mkdirs()
@@ -46,7 +49,20 @@ fun main(args: Array<String>) = runBlocking {
     println("BENCH ttft=${b.timeToFirstTokenInSecond} decodeTps=${b.lastDecodeTokensPerSecond} decodeTok=${b.lastDecodeTokenCount} prefillTps=${b.lastPrefillTokensPerSecond}")
     println("TOKENS_USED=${c1.getTokenCount()}")
 
+    // 1b) Medical questions in English and Bengali.
+    for (q in listOf(
+        "My fasting blood sugar is 7.4 mmol/L. What does that usually mean and what should I do?",
+        "আমার তিন দিন ধরে জ্বর আর গলা ব্যথা। কী করব?",
+    )) {
+        val cm = conv(emptyList()); val out = StringBuilder()
+        cm.sendMessageAsync(Contents.of(Content.Text(q))).collect { m ->
+            out.append(m.contents.contents.filterIsInstance<Content.Text>().joinToString("") { it.text })
+        }
+        println("Q=$q\nA=$out\n"); cm.close()
+    }
+
     // 2) Image input via Content.ImageFile (how attachments are sent).
+    if (!textOnly) {
     val img = BufferedImage(640, 240, BufferedImage.TYPE_INT_RGB)
     img.createGraphics().apply {
         color = Color.WHITE; fillRect(0, 0, 640, 240); color = Color.BLACK
@@ -61,6 +77,8 @@ fun main(args: Array<String>) = runBlocking {
         sb.append(m.contents.contents.filterIsInstance<Content.Text>().joinToString("") { it.text })
     }
     println("IMAGE_ANSWER=$sb")
+    c2.close()
+    }
 
     // 3) Cancellation mid-stream with cancelProcess().
     val c3 = conv(emptyList())
@@ -71,6 +89,6 @@ fun main(args: Array<String>) = runBlocking {
         }
     }
     println("CANCEL chunks=$n outcome=${res.exceptionOrNull()?.javaClass?.simpleName ?: "completed"}")
-    c1.close(); c2.close(); c3.close(); engine.close()
+    c1.close(); c3.close(); engine.close()
     println("DONE")
 }

@@ -6,7 +6,7 @@ PocketMed AI is an offline-first medical information assistant for Android. It r
 
 Developer: **Md.Marufur Rahman Moni** (shown with photo on the About screen).
 
-Status: **v0.1.0, phases 1 and 2** of the roadmap (research, architecture, model manager, real on-device inference, chat). Later phases are listed under [Not yet implemented](#not-yet-implemented).
+Status: **v0.2.0, phases 1 and 2** of the roadmap (research, architecture, model manager, real on-device inference, chat). Later phases are listed under [Not yet implemented](#not-yet-implemented).
 
 ---
 
@@ -20,6 +20,7 @@ Everything below was checked against the live sources while building. Nothing wa
 | Pixel NPU build | `medgemma-2-e4b-it_Google_Tensor_G6.litertlm`, 6,095,038,704 bytes, in the same repo. It only works on Tensor G6, and the app marks it experimental. |
 | Base model | `google/medgemma-2-E4B-it`: any-to-any, Gemma 4 architecture, takes text, image and audio input. |
 | MedGemma 2 26B (A4B MoE) | `google/medgemma-2-26B-A4B-it` exists **only as Transformers weights**. There is **no LiteRT-LM build**, so it cannot run in this app. The Model Manager says so instead of offering a download that would fail. |
+| **Free MedGemma (no login)** | `rajpraz/medgemma-1.5-4b-it-litert` → `medgemma-1.5-4b-it_q4_block32_ekv2048.litertlm`, 2,583,871,056 bytes, **not gated**. A community mirror of the official (gated) `litert-community/MedGemma-1.5-4B-IT` file: same name, same exact size, and its card says it is unmodified. I could not compare the hash with the official file, because Google hides the hash of gated files. The app pins the download to commit `2535656a…` and SHA-256 `6778edd3…e6bf51`, so the mirror owner cannot swap the file later. MedGemma 1.5 4B is older than MedGemma 2 and this file is **text only**, with a 2048-token context. The HAI-DEF terms allow redistribution, and the app asks the user to accept them before downloading. No ungated MedGemma 2 build exists. |
 | Ungated fallback | `litert-community/gemma-4-E2B-it-litert-lm` → `gemma-4-E2B-it.litertlm`, 2,588,147,712 bytes, sha256 `181938105e0e…b97139a63c`. A general-purpose model, not medically tuned, and labelled that way in the app. |
 | Integrity | The Hugging Face tree API (`/api/models/{repo}/tree/main`) returns each file's `lfs.oid`, which is its SHA-256. The downloader checks against it. `.litertlm` files start with the magic bytes `LITERTLM`, and the app also checks that header. |
 | Runtime | `com.google.ai.edge.litertlm:litertlm-android:0.20.1`. I checked the API with `javap` against the published AAR and JVM jar: `Engine`, `EngineConfig`, `Backend.CPU/GPU/NPU`, `ConversationConfig(initialMessages=…)`, `sendMessageAsync(): Flow<Message>`, `Content.ImageFile`, `Content.AudioBytes`, `cancelProcess()`, `getBenchmarkInfo()`. The GPU backend needs `uses-native-library libOpenCL.so` in the manifest. |
@@ -29,6 +30,8 @@ Everything below was checked against the live sources while building. Nothing wa
 ## 2. What is implemented
 
 **Model Manager**
+- **Free MedGemma download with no Hugging Face account** (MedGemma 1.5 4B, 2.6 GB, text only). MedGemma 2 still needs a free Hugging Face account and token.
+- Before any MedGemma download, the app shows Google's HAI-DEF licence and asks the user to agree.
 - Catalog with RAM and storage compatibility checks per model (MedGemma 2 E4B needs at least 8 GB of phone RAM; 12 GB recommended).
 - Hugging Face token, stored encrypted with an Android Keystore AES-256-GCM key and verified with `whoami`. The app links to the licence page.
 - Background download using WorkManager in a foreground service. Shows progress, speed and ETA. Pause/resume uses HTTP Range on the kept `.part` file, retries network errors, can be restricted to Wi-Fi, and checks free space first.
@@ -41,6 +44,8 @@ Everything below was checked against the live sources while building. Nothing wa
 - Multi-turn history rebuilt with `initialMessages`, trimmed to a context budget based on the performance mode and device RAM.
 - Image input (camera, gallery, PDF pages rendered to images) and audio input (recordings, or audio files decoded to 16 kHz mono, up to 30 s). Each modality is only sent when the active model supports it.
 - Generation stats come from the runtime's own benchmark data: time to first token, prefill and decode speed. Where a value isn't available, the screen says "not available" rather than inventing one.
+- Hides MedGemma's internal reasoning section (`<unused94>thought … <unused95>`), which MedGemma 1.5 writes before many answers. The chat shows "Thinking…" meanwhile. If the reply length runs out during reasoning, the app says so instead of showing raw reasoning.
+- Never asks the runtime for more context than the model file supports (2048 tokens for MedGemma 1.5). A reply never takes more than half the context.
 - Safety system prompt: no diagnosis or prescribing, separates extracted, calculated and interpreted values, treats document content as untrusted, never invents unreadable values, and replies in Bengali when asked in Bengali.
 - Emergency keyword detector (English and Bengali) shows a banner with a 999 dial button. It has a separate self-harm path.
 
@@ -93,6 +98,9 @@ echo "sdk.dir=$ANDROID_HOME" > local.properties
 - CI: `.github/workflows/pocketmed-build.yml` runs the tests, lint and both APK builds.
 
 ### Using MedGemma
+**Free, no account:** open Model Manager, choose **MedGemma 1.5 4B — free, no login**, press Download and accept the licence. That's all.
+
+**MedGemma 2 (newer, also reads images and audio):**
 1. On huggingface.co, open `litert-community/medgemma-2-e4b-it-litert-lm` and accept the licence.
 2. Create a **read** access token.
 3. In the app, open Model Manager, paste the token and press Verify, then download **MedGemma 2 E4B** (4.7 GB; Wi-Fi recommended).
@@ -101,10 +109,11 @@ echo "sdk.dir=$ANDROID_HOME" > local.properties
 
 | Check | Result |
 |---|---|
-| Unit tests (`testDebugUnitTest`) | **20/20 passed**: downloader with resume, 401, 416 and size mismatch (6), logic tests for emergency detection, context fitting, prompt, tree parsing, SHA-256, catalog, WAV and resampling (12), Markdown parser (2) |
+| Unit tests (`testDebugUnitTest`) | **25/25 passed**: downloader with resume, 401, 416 and size mismatch (6), logic tests for emergency detection, context fitting, prompt, tree parsing, SHA-256, catalog including mirror pinning, WAV and resampling (12), Markdown parser (2), reasoning filter (5) |
 | Android Lint | 0 errors |
 | Release APK | Built, 16 KB zipalign check passed, v2 signature, minSdk 29 / target 37, arm64-v8a |
 | Real inference | `tools/inference-check` runs the **same LiteRT-LM calls as the app** on the JVM build of the runtime with Gemma 4 E2B on CPU (x86 host). Streaming, history through `initialMessages`, image input (it correctly read "Haemoglobin: 10.2 g/dL" from a generated image), `cancelProcess()` and benchmark info all worked. That run also caught a Stop-button bug, which is now fixed. |
+| Free MedGemma 1.5, real run | Downloaded from the pinned commit; the SHA-256 matched the pinned value. Loaded text-only on CPU (x86 host, about 8 tokens/s decode). It gave sensible answers in English and Bengali (blood pressure 150/95, fever with sore throat). Each answer recommended seeing a doctor and gave no diagnosis. The reasoning filter hid 1,452 characters of internal reasoning from the Bengali reply. Note: a 4-bit model can make small language slips; one Bengali reply contained two stray Korean characters. |
 | Download integrity | A real 2.6 GB model download matched the Hub's LFS SHA-256. |
 
 **Not tested:** the app has **not run on a physical Android phone or emulator** yet, so phone speeds, GPU and NPU backends and the UI flow are unverified. The gated MedGemma download was not tested because no licence-accepted token was available. The x86 benchmark numbers (about 21 tokens/s decode) say nothing about phone performance and are not shown in the app.
@@ -112,7 +121,8 @@ echo "sdk.dir=$ANDROID_HOME" > local.properties
 Run the inference check yourself:
 ```bash
 cd pocketmed/tools/inference-check
-gradle run --args="/path/to/model.litertlm"   # needs JDK 25 (the runtime jar targets Java 25)
+gradle run --args="/path/to/model.litertlm"               # needs JDK 25 (the runtime jar targets Java 25)
+gradle run --args="/path/to/medgemma-1.5.litertlm --text-only"   # text-only models
 ```
 
 ## 6. Project layout

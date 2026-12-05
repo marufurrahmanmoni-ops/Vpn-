@@ -32,6 +32,7 @@
     <string name="backend">Backend</string>
     <string name="backend_note">Auto tries NPU (only for NPU builds), then GPU, then CPU, and falls back automatically when one fails.</string>
     <string name="badge_experimental">Experimental</string>
+    <string name="badge_free">Free · no login</string>
     <string name="badge_gated">Licence required</string>
     <string name="badge_general">General</string>
     <string name="badge_medical">Medical</string>
@@ -125,6 +126,7 @@
     <string name="medgemma_26b">MedGemma 2 26B-A4B</string>
     <string name="menu">Menu</string>
     <string name="mic_denied">Microphone permission is needed to record a voice note.</string>
+    <string name="mirror_of">Copy of</string>
     <string name="mode_balanced">Balanced</string>
     <string name="mode_battery">Battery saver</string>
     <string name="mode_high">High performance</string>
@@ -188,6 +190,7 @@
     <string name="regenerate">Regenerate</string>
     <string name="remove">Remove</string>
     <string name="rename">Rename</string>
+    <string name="reply_only_reasoning">The model used its whole reply length on internal reasoning before answering. Ask again, or raise “Maximum response length” in Settings.</string>
     <string name="resend">Send</string>
     <string name="resume">Resume</string>
     <string name="retry">Retry</string>
@@ -224,6 +227,10 @@
     <string name="system">System</string>
     <string name="targets_note">Engineering targets, not guarantees: 8 GB phones are experimental, 12 GB is the standard target, 16 GB+ is high performance.</string>
     <string name="temperature_v">Temperature: %1$s</string>
+    <string name="terms_agree">I agree, download</string>
+    <string name="terms_body">MedGemma is provided by Google under the Health AI Developer Foundations Terms of Use, including its Prohibited Use Policy. It is not a medical device and its answers are not a diagnosis. By downloading, you agree to these terms.</string>
+    <string name="terms_read">Read terms</string>
+    <string name="terms_title">Licence for MedGemma</string>
     <string name="theme">Theme</string>
     <string name="theme_amoled">AMOLED black</string>
     <string name="theme_dark">Dark</string>

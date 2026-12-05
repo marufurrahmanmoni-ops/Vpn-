@@ -12,8 +12,8 @@ class HuggingFaceApi(private val client: OkHttpClient, private val base: String 
 
     data class RemoteFile(val path: String, val size: Long, val sha256: String?)
 
-    fun listFiles(repo: String, token: String?): List<RemoteFile> {
-        val req = Request.Builder().url("$base/api/models/$repo/tree/main").apply {
+    fun listFiles(repo: String, token: String?, revision: String = "main"): List<RemoteFile> {
+        val req = Request.Builder().url("$base/api/models/$repo/tree/$revision").apply {
             if (!token.isNullOrBlank()) header("Authorization", "Bearer $token")
         }.build()
         client.newCall(req).execute().use { resp ->

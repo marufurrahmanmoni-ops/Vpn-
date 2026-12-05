@@ -37,6 +37,9 @@ object ContextWindow {
     }
 
     /** Context length to request from the runtime for a performance mode and RAM tier. */
+    /** Reply length never takes more than half the context, so small-context models keep room for history. */
+    fun outputCap(maxOutput: Int, contextTokens: Int): Int = minOf(maxOutput, contextTokens / 2)
+
     fun contextTokensFor(mode: String, totalRamGb: Double, override: Int): Int {
         val cap = when {
             totalRamGb >= 14.5 -> 16384

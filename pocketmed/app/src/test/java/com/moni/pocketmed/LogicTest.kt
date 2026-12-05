@@ -87,11 +87,25 @@ class LogicTest {
     @Test fun catalogEntriesAreConsistent() {
         ModelCatalog.all.forEach {
             assertTrue(it.fileName.endsWith(".litertlm"))
-            assertTrue(it.url.startsWith("https://huggingface.co/${it.repo}/resolve/main/"))
+            assertEquals("https://huggingface.co/${it.repo}/resolve/${it.revision}/${it.fileName}", it.url)
             assertTrue(it.minRamGb <= it.recommendedRamGb)
+            it.pinnedSha256?.let { h -> assertTrue(Regex("^[0-9a-f]{64}$").matches(h)) }
+            if (it.medical) assertEquals(ModelCatalog.HAI_DEF_TERMS, it.termsUrl)
+            // A mirror must be pinned to a commit and a hash, or its owner could swap the file.
+            if (it.mirrorOf != null) {
+                assertTrue(Regex("^[0-9a-f]{40}$").matches(it.revision))
+                assertTrue(it.pinnedSha256 != null)
+            }
         }
         assertEquals(ModelCatalog.all.size, ModelCatalog.all.map { it.id }.toSet().size)
         assertTrue(ModelCatalog.MEDGEMMA_2_E4B.gated)
+        val free = ModelCatalog.MEDGEMMA_15_4B_FREE
+        assertFalse(free.gated)
+        assertTrue(free.medical)
+        assertTrue(free.url.contains("/resolve/2535656aee48059ddc947c8a81a09866fce01f0d/"))
+        assertEquals(2048, free.maxContextTokens)
+        assertEquals(1024, com.moni.pocketmed.inference.ContextWindow.outputCap(1024, 8192))
+        assertEquals(1024, com.moni.pocketmed.inference.ContextWindow.outputCap(2048, 2048))
     }
 
     @Test fun wavHeaderIsValid() {

@@ -31,6 +31,7 @@
     <string name="backend">ব্যাকএন্ড</string>
     <string name="backend_note">স্বয়ংক্রিয় মোডে প্রথমে NPU (শুধু NPU বিল্ডে), তারপর GPU, তারপর CPU চেষ্টা করা হয়; ব্যর্থ হলে নিজে থেকেই পরেরটিতে যায়।</string>
     <string name="badge_experimental">পরীক্ষামূলক</string>
+    <string name="badge_free">বিনামূল্যে · লগইন লাগবে না</string>
     <string name="badge_gated">লাইসেন্স প্রয়োজন</string>
     <string name="badge_general">সাধারণ</string>
     <string name="badge_medical">চিকিৎসা</string>
@@ -123,6 +124,7 @@
     <string name="medgemma_26b">MedGemma 2 26B-A4B</string>
     <string name="menu">মেনু</string>
     <string name="mic_denied">ভয়েস নোট রেকর্ড করতে মাইক্রোফোনের অনুমতি প্রয়োজন।</string>
+    <string name="mirror_of">যার কপি</string>
     <string name="mode_balanced">ভারসাম্যপূর্ণ</string>
     <string name="mode_battery">ব্যাটারি সাশ্রয়</string>
     <string name="mode_high">উচ্চ পারফরম্যান্স</string>
@@ -186,6 +188,7 @@
     <string name="regenerate">আবার তৈরি করুন</string>
     <string name="remove">সরান</string>
     <string name="rename">নাম বদলান</string>
+    <string name="reply_only_reasoning">উত্তর দেওয়ার আগেই মডেলটি পুরো উত্তরের দৈর্ঘ্য ভেতরের চিন্তায় খরচ করে ফেলেছে। আবার জিজ্ঞেস করুন, অথবা সেটিংসে সর্বোচ্চ উত্তরের দৈর্ঘ্য বাড়ান।</string>
     <string name="resend">পাঠান</string>
     <string name="resume">আবার শুরু</string>
     <string name="retry">আবার চেষ্টা</string>
@@ -222,6 +225,10 @@
     <string name="system">সিস্টেম</string>
     <string name="targets_note">এগুলো প্রকৌশল লক্ষ্য, নিশ্চয়তা নয়: ৮ জিবি ফোন পরীক্ষামূলক, ১২ জিবি মূল লক্ষ্য, ১৬ জিবি+ উচ্চ পারফরম্যান্স।</string>
     <string name="temperature_v">টেম্পারেচার: %1$s</string>
+    <string name="terms_agree">আমি রাজি, ডাউনলোড করুন</string>
+    <string name="terms_body">MedGemma গুগল দিচ্ছে Health AI Developer Foundations Terms of Use-এর অধীনে, যার মধ্যে নিষিদ্ধ ব্যবহারের নীতিও আছে। এটি কোনো চিকিৎসা যন্ত্র নয় এবং এর উত্তর রোগনির্ণয় নয়। ডাউনলোড করলে আপনি এই শর্তগুলো মেনে নিচ্ছেন।</string>
+    <string name="terms_read">শর্ত পড়ুন</string>
+    <string name="terms_title">MedGemma-এর লাইসেন্স</string>
     <string name="theme">থিম</string>
     <string name="theme_amoled">AMOLED কালো</string>
     <string name="theme_dark">ডার্ক</string>
