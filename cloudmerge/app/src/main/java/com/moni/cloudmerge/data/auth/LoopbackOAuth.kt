@@ -31,6 +31,26 @@ data class OAuthClient(val clientId: String, val clientSecret: String?) {
     val looksValid: Boolean get() = CLIENT_ID_RE.matches(clientId.trim())
 
     companion object {
+        /**
+         * Reads the `client_secret_….json` file that Google Cloud Console offers for download after
+         * creating an OAuth client. Only "Desktop app" clients (key `installed`) work with the
+         * loopback sign-in; a "Web application" client is refused with an explanation.
+         */
+        fun fromClientJson(text: String): OAuthClient {
+            val root = runCatching { com.moni.cloudmerge.data.drive.DriveJson.parseToJsonElement(text) as kotlinx.serialization.json.JsonObject }
+                .getOrElse { throw IllegalArgumentException("This is not a Google client JSON file") }
+            fun str(o: kotlinx.serialization.json.JsonObject, k: String) = (o[k] as? kotlinx.serialization.json.JsonPrimitive)?.takeIf { it.isString }?.content?.trim()
+            val installed = root["installed"] as? kotlinx.serialization.json.JsonObject
+            if (installed == null) {
+                if (root["web"] != null) throw IllegalArgumentException("This is a \"Web application\" client. Create a \"Desktop app\" client instead.")
+                throw IllegalArgumentException("This is not a Google client JSON file")
+            }
+            val id = str(installed, "client_id") ?: throw IllegalArgumentException("The file has no client_id")
+            val c = OAuthClient(id, str(installed, "client_secret")?.ifEmpty { null })
+            require(c.looksValid) { "This does not look like a Google client ID (…apps.googleusercontent.com)" }
+            return c
+        }
+
         private val CLIENT_ID_RE = Regex("^[0-9]+-[A-Za-z0-9_]+\\.apps\\.googleusercontent\\.com$")
     }
 }

@@ -2,7 +2,7 @@
 
 ## বাংলায় দ্রুত শুরু (Bengali quick start)
 
-1. `apk/CloudMerge-1.3.0.apk` ফোনে ইনস্টল করুন ("Install unknown apps" অনুমতি দিন)।
+1. `apk/CloudMerge-1.3.1.apk` ফোনে ইনস্টল করুন ("Install unknown apps" অনুমতি দিন)।
 2. একবার Google Cloud সেটআপ করুন: [GOOGLE_CLOUD_SETUP.md](GOOGLE_CLOUD_SETUP.md)। এটি ছাড়া Google সাইন-ইন হবে না। প্রতিটি অ্যাকাউন্ট **Test users** তালিকায় যোগ করুন।
 3. অ্যাপ খুলুন → **Accounts** → **Add Google account** → অ্যাকাউন্ট বাছুন → Google-এর সম্মতি স্ক্রিনে **Continue**। সব অ্যাকাউন্টের জন্য একই কাজ করুন।
 4. **Home**-এ সব অ্যাকাউন্টের মোট জায়গা দেখবেন। **Files → Unified Drive**-এ সব Drive একসাথে একটি ড্রাইভ হিসেবে দেখা যায়।
@@ -12,7 +12,7 @@
 8. বাংলা ভাষা: **Settings → Language → বাংলা**।
 
 নতুন (1.1.0):
-- **নিজের Google client:** Accounts → উপরের ⋮ মেনু → *Own Google client (advanced)*। এটি ঐচ্ছিক; সাধারণ ব্যবহারকারীর কিছু করতে হয় না। নিজের Google Cloud প্রজেক্টের "Desktop app" OAuth Client ID ও secret দিন। তারপর *Add* চাপলে ব্রাউজারে সাইন-ইন হয়; CloudMerge-এর ১০০-জনের সীমা আপনার জন্য প্রযোজ্য নয়। ধাপগুলো অ্যাপের *How to create one* পাতায় আছে।
+- **নিজের Google client:** Accounts → উপরের ⋮ মেনু → *Own Google client (advanced)*। এটি ঐচ্ছিক; সাধারণ ব্যবহারকারীর কিছু করতে হয় না। নিজের Google Cloud প্রজেক্টের "Desktop app" OAuth client-এর JSON ফাইলটি খুলুন (*Client JSON ফাইল খুলুন*), বা Client ID ও secret পেস্ট করুন। তারপর *Add* চাপলে ব্রাউজারে সাইন-ইন হয়; CloudMerge-এর ১০০-জনের সীমা আপনার জন্য প্রযোজ্য নয়। ধাপগুলো অ্যাপের *How to create one* পাতায় আছে।
 - **Sync tasks:** Settings → *Sync tasks* → ফোনের ফোল্ডার ও Drive ফোল্ডার বাছুন; শুধু আপলোড, শুধু ডাউনলোড বা দুই দিকেই; কত সময় পরপর চলবে ঠিক করুন।
 - **Files অ্যাপ:** Android-এর Files অ্যাপে "CloudMerge" দেখা যাবে। **Wi-Fi share:** Settings → *Files app & Wi-Fi share* → Start; একই Wi-Fi-এর কম্পিউটার থেকে দেখানো ঠিকানায় WebDAV দিয়ে যুক্ত হোন।
 - **অন্যান্য ক্লাউড:** Settings → *Other clouds* → *Add cloud* → OneDrive/Dropbox/pCloud/Box (ব্রাউজারে সাইন-ইন) বা MEGA/SFTP/FTP/WebDAV (ফর্ম)। ফাইল ফোনে নামানো, আপলোড বা Unified Drive-এ কপি করা যায়।
@@ -120,7 +120,7 @@ For each account: storage bar, free space, status (*Connected* / *Sign-in requir
 ## 7a. New in 1.1.0
 
 ### Your own Google client
-Accounts → ⋮ menu → **Own Google client (advanced)**. This is optional; ordinary users never need it. In your Google Cloud project create an OAuth client of type **Desktop app**, enable the Drive API, and paste its Client ID and Client secret (the in-app guide lists every click). Then **Add account → With my own Google client**: your browser opens Google's sign-in, and CloudMerge receives the answer on `127.0.0.1` (PKCE-protected). Publish the consent screen to "In production" so Google doesn't expire the sign-in after 7 days. Accounts added this way keep a refresh token, encrypted on the phone.
+Accounts → ⋮ menu → **Own Google client (advanced)**. This is optional; ordinary users never need it. In your Google Cloud project create an OAuth client of type **Desktop app**, enable the Drive API, then download its `client_secret_….json` and open it with **Open client JSON file** (or paste the Client ID and Client secret; the in-app guide lists every click). Then **Add account → Sign in with the browser**: your browser opens Google's sign-in, and CloudMerge receives the answer on `127.0.0.1` (PKCE-protected). Publish the consent screen to "In production" so Google doesn't expire the sign-in after 7 days. Accounts added this way keep a refresh token, encrypted on the phone.
 
 ### Sync tasks
 Settings → **Sync tasks** → *Add*. Pick a phone folder and a Drive folder (Unified Drive or one account), a direction (upload, download, two-way), copy or mirror, and how often it runs (15 min minimum; optional Wi-Fi-only and charging-only). Deletions are only copied across when you switch on *Delete extras*. If a file changed on both sides, both versions are kept and the run reports a conflict. Every upload goes through the normal verified transfer queue.

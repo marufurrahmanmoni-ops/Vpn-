@@ -106,12 +106,31 @@ fun OwnClientDialog(current: OAuthClient?, onDismiss: () -> Unit, onGuide: () ->
     var id by remember { mutableStateOf(current?.clientId.orEmpty()) }
     var secret by remember { mutableStateOf(current?.clientSecret.orEmpty()) }
     val valid = runCatching { OAuthClient(id.trim(), null).looksValid }.getOrDefault(false)
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val loadedMsg = stringResource(R.string.own_json_loaded)
+    // The client JSON downloaded from Google Cloud Console fills both fields; nothing to copy by hand.
+    val pickJson = androidx.activity.compose.rememberLauncherForActivityResult(androidx.activity.result.contract.ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri == null) return@rememberLauncherForActivityResult
+        runCatching {
+            // At most 64 KB: a client file is about 400 bytes. (readNBytes needs API 33.)
+            val text = context.contentResolver.openInputStream(uri)!!.use { input ->
+                val buf = ByteArray(64 * 1024); var n = 0
+                while (n < buf.size) { val r = input.read(buf, n, buf.size - n); if (r < 0) break; n += r }
+                buf.decodeToString(0, n)
+            }
+            OAuthClient.fromClientJson(text)
+        }.onSuccess { id = it.clientId; secret = it.clientSecret.orEmpty(); Toast.makeText(context, loadedMsg, Toast.LENGTH_SHORT).show() }
+            .onFailure { Toast.makeText(context, it.message ?: it.javaClass.simpleName, Toast.LENGTH_LONG).show() }
+    }
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.own_title)) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(stringResource(R.string.own_dialog_desc), style = MaterialTheme.typography.bodySmall)
+                OutlinedButton(onClick = { pickJson.launch(arrayOf("application/json", "application/octet-stream", "text/plain", "*/*")) }, modifier = Modifier.fillMaxWidth()) {
+                    Text(stringResource(R.string.own_open_json))
+                }
                 OutlinedTextField(id, { id = it }, label = { Text(stringResource(R.string.own_client_id)) }, singleLine = true,
                     isError = id.isNotBlank() && !valid, modifier = Modifier.fillMaxWidth())
                 OutlinedTextField(secret, { secret = it }, label = { Text(stringResource(R.string.own_client_secret)) }, singleLine = true,

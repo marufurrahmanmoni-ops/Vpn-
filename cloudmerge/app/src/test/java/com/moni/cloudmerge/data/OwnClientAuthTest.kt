@@ -178,6 +178,16 @@ class OwnClientAuthTest {
         assertNull(OwnClientAuth(oauth, MemoryStore()).browserClient())
     }
 
+    @Test fun clientJsonFromGoogleCloudConsoleIsRead() {
+        val desktop = """{"installed":{"client_id":"123-abc.apps.googleusercontent.com","project_id":"p","auth_uri":"https://accounts.google.com/o/oauth2/auth","token_uri":"https://oauth2.googleapis.com/token","client_secret":"GOCSPX-xyz","redirect_uris":["http://localhost"]}}"""
+        assertEquals(OAuthClient("123-abc.apps.googleusercontent.com", "GOCSPX-xyz"), OAuthClient.fromClientJson(desktop))
+        assertEquals(null, OAuthClient.fromClientJson("""{"installed":{"client_id":"123-abc.apps.googleusercontent.com"}}""").clientSecret)
+        for (bad in listOf("""{"web":{"client_id":"123-abc.apps.googleusercontent.com","client_secret":"s"}}""", "not json", "{}", """{"installed":{"client_id":"nope"}}""")) {
+            try { OAuthClient.fromClientJson(bad); fail(bad) } catch (e: IllegalArgumentException) { assertTrue(e.message!!.isNotBlank()) }
+        }
+        try { OAuthClient.fromClientJson("""{"web":{"client_id":"1-a.apps.googleusercontent.com"}}"""); fail() } catch (e: IllegalArgumentException) { assertTrue(e.message!!.contains("Desktop app")) }
+    }
+
     @Test fun limitedAccessAsksOnlyForCloudMergesOwnFiles() {
         val own = OwnClientAuth(oauth, MemoryStore(), client)
         fun scopes(a: com.moni.cloudmerge.domain.model.DriveAccess) =

@@ -97,8 +97,21 @@ Record one video on a phone:
 
 ## Alternatives that need no verification
 - **Limited access** (above): no warning, no limit; existing files are not visible.
-- **Each person uses their own Google client:** *Accounts → ⋮ → Own Google client (advanced)*. Their own
-  project, their own 100 test users, no verification. This is how rclone-based apps let power users avoid shared limits.
+- **Each person uses their own Google client** for their own accounts: they create a free "Desktop app"
+  client in their own Google Cloud project, download its `client_secret_….json`, and open it in
+  *Accounts → ⋮ → Own Google client → Open client JSON file*. The step-by-step guide is in the app
+  (*How to create one*, English and Bengali). Each account keeps the client it signed in with, so
+  accounts from different clients live side by side in one app. This is how rclone-based apps let
+  power users avoid shared limits.
+
+  Use this for people's *own* projects. Creating many projects yourself to spread one public app's
+  users over them would be a way around Google's per-project limit, which Google's API terms do not
+  allow, and Google can suspend every one of those projects at once.
+
+## বাংলায়: তিনটি পথ, তিনটিই অ্যাপে আছে
+১. **শুধু CloudMerge-এর ফাইল** অ্যাক্সেস: সীমা নেই, সতর্কবার্তা নেই।
+২. **Verification:** পুরো Drive সবার জন্য (উপরের ধাপ)।
+৩. **নিজের client:** প্রত্যেকে নিজের Google Cloud প্রজেক্টে "Desktop app" client বানিয়ে `client_secret_….json` ফাইলটি Accounts → ⋮ → *Own Google client* → *Client JSON ফাইল খুলুন* দিয়ে বসায়। অ্যাপের ভেতরে বাংলায় ধাপে ধাপে গাইড আছে।
 
 Sources: [Unverified apps](https://support.google.com/cloud/answer/7454865),
 [Manage app audience](https://support.google.com/cloud/answer/15549945),
