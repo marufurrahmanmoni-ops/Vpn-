@@ -51,6 +51,8 @@
     <string name="cpu_cores">CPU cores</string>
     <string name="decode_speed">Generation speed</string>
     <string name="decode_tokens">Tokens generated</string>
+    <string name="deepseek_latest">Newest DeepSeek (V4.1)</string>
+    <string name="deepseek_latest_body">DeepSeek\'s newest models (V4 and V4.1) are open source and free, but they have hundreds of billions of parameters (V4.1 Flash: 763 billion) and cannot run on any phone. The DeepSeek R1 Distill models in the list are the newest official DeepSeek models small enough for a phone.</string>
     <string name="delete">Delete</string>
     <string name="delete_all_chats">Delete all chats and attachments</string>
     <string name="delete_chat_body">This chat and its attachments will be permanently deleted from this phone.</string>
@@ -140,7 +142,7 @@
     <string name="model_size">Model size</string>
     <string name="model_storage">Model storage used</string>
     <string name="models">Models</string>
-    <string name="models_credit">MedGemma 2 is developed by Google as part of Health AI Developer Foundations (HAI-DEF). On-device builds are published by Google\'s litert-community on Hugging Face. This app is not affiliated with or endorsed by Google.</string>
+    <string name="models_credit">MedGemma is developed by Google as part of Health AI Developer Foundations (HAI-DEF). DeepSeek R1 Distill models are developed by DeepSeek (MIT licence). On-device builds are published by litert-community on Hugging Face; the free MedGemma 1.5 file is a community copy. This app is not affiliated with or endorsed by Google or DeepSeek.</string>
     <string name="models_credit_title">AI models</string>
     <string name="more">More</string>
     <string name="need_token">This model is gated. Add your Hugging Face token first (and accept the licence on the model page).</string>

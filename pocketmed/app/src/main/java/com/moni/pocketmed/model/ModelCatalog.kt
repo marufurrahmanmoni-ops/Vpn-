@@ -37,6 +37,12 @@ data class ModelSpec(
     val termsUrl: String? = null,
     /** Context length the file was converted with; null when it is larger than any setting the app uses. */
     val maxContextTokens: Int? = null,
+    /** Replies start inside the reasoning section with no opening tag (only `</think>` appears). */
+    val reasoningWithoutOpenTag: Boolean = false,
+    /** Reasoning models need room to think before answering: the reply limit never goes below this. */
+    val minOutputTokens: Int = 0,
+    /** Problems seen when the model was tested; shown in red on its card. */
+    val warning: String? = null,
 ) {
     val url: String get() = "https://huggingface.co/$repo/resolve/$revision/$fileName"
     val pageUrl: String get() = "https://huggingface.co/$repo"
@@ -135,9 +141,69 @@ object ModelCatalog {
             "answers are less reliable for medical questions.",
     )
 
+    /**
+     * DeepSeek. The newest DeepSeek release (V4.1-Flash, 763B parameters) cannot run on a phone; the newest
+     * official DeepSeek models small enough are the R1 distills, converted to LiteRT-LM by litert-community.
+     * MIT licence, ungated. Pinned to a commit because litert-community has replaced these files before.
+     * They reason inside <think>…</think> before answering; ThoughtFilter hides that.
+     */
+    val DEEPSEEK_R1_1_5B = ModelSpec(
+        id = "deepseek-r1-distill-qwen-1.5b",
+        displayName = "DeepSeek R1 Distill 1.5B (general, not medical)",
+        repo = "litert-community/DeepSeek-R1-Distill-Qwen-1.5B",
+        fileName = "DeepSeek-R1-Distill-Qwen-1.5B_multi-prefill-seq_q8_ekv4096.litertlm",
+        sizeBytes = 1_833_451_520,
+        gated = false,
+        medical = false,
+        modalities = setOf(Modality.TEXT),
+        baseModel = "deepseek-ai/DeepSeek-R1-Distill-Qwen-1.5B",
+        format = "LiteRT-LM (.litertlm), 8-bit, text only",
+        minRamGb = 3.5,
+        recommendedRamGb = 5.5,
+        minPhoneGb = 4,
+        recommendedPhoneGb = 6,
+        revision = "1e4af2ff557cbb7b7ff12ff4b0a7a1fac1f126a5",
+        pinnedSha256 = "69b35f01759eed765641ab4af589bbe98131fd2825662a086d9037409b8c1295",
+        maxContextTokens = 4096,
+        minOutputTokens = 2048, // measured: 1,000-1,400 tokens of reasoning before the answer
+        reasoningWithoutOpenTag = true, // observed: reasoning, then "</think>", then the answer
+        experimental = true,
+        warning = "Tested before release: it stated wrong normal blood-pressure values and could not answer " +
+            "in Bengali (the reply was repeated nonsense). Do not rely on it for health questions.",
+        notes = "Free, no login, MIT licence. Small DeepSeek reasoning model for any phone. NOT medically " +
+            "tuned and weak in Bengali; it thinks before answering, so replies take longer.",
+    )
+
+    val DEEPSEEK_R1_7B = ModelSpec(
+        id = "deepseek-r1-distill-qwen-7b",
+        displayName = "DeepSeek R1 Distill 7B (general, not medical)",
+        repo = "litert-community/DeepSeek-R1-Distill-Qwen-7B",
+        fileName = "DeepSeek-R1-Distill-Qwen-7B_q4_block32_ekv4096.litertlm",
+        sizeBytes = 4_533_698_560,
+        gated = false,
+        medical = false,
+        modalities = setOf(Modality.TEXT),
+        baseModel = "deepseek-ai/DeepSeek-R1-Distill-Qwen-7B",
+        format = "LiteRT-LM (.litertlm), 4-bit, text only",
+        minRamGb = 10.5,
+        recommendedRamGb = 11.0,
+        minPhoneGb = 12,
+        recommendedPhoneGb = 12,
+        revision = "5729fc205e726768c1eb9c97308419bcbc85bd43",
+        pinnedSha256 = "095880100e5af6261beab2f5d0ac8b79b48417714c862b0295e62f5da7a914ec",
+        maxContextTokens = 4096,
+        minOutputTokens = 2048, // measured: about 1,350 tokens per reply including reasoning
+        warning = "Tested before release: good English structure, but it mis-staged a blood-pressure reading " +
+            "and misunderstood a Bengali question, answering in English. Check medical facts with a clinician.",
+        notes = "Free, no login, MIT licence. Stronger DeepSeek reasoning model, needs a 12 GB phone. " +
+            "NOT medically tuned; best in English. It thinks before answering, so replies take longer.",
+    )
+
     const val HAI_DEF_TERMS = "https://developers.google.com/health-ai-developer-foundations/terms"
 
-    val all: List<ModelSpec> = listOf(MEDGEMMA_2_E4B, MEDGEMMA_15_4B_FREE, MEDGEMMA_2_E4B_TENSOR_G6, GEMMA_4_E2B)
+    val all: List<ModelSpec> = listOf(
+        MEDGEMMA_2_E4B, MEDGEMMA_15_4B_FREE, MEDGEMMA_2_E4B_TENSOR_G6, GEMMA_4_E2B, DEEPSEEK_R1_1_5B, DEEPSEEK_R1_7B,
+    )
 
     fun byId(id: String): ModelSpec? = all.firstOrNull { it.id == id }
 

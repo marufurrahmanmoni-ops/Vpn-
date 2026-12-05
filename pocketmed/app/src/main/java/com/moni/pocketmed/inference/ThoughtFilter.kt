@@ -1,18 +1,27 @@
 package com.moni.pocketmed.inference
 
 /**
- * Hides a model's reasoning section from the streamed reply.
+ * Hides a model's reasoning section from the streamed reply. Formats seen on the real models with
+ * LiteRT-LM 0.20.1:
  *
- * MedGemma 1.5 (observed on the real model with LiteRT-LM 0.20.1) starts many replies with
- * `<unused94>thought` … `<unused95>` before the answer. Text inside is internal reasoning, not
- * advice for the user, so only what comes after the closing marker is shown. Streaming deltas may
- * split a marker across chunks, so undecided text is held back until it can be classified.
+ * - MedGemma 1.5: `<unused94>thought` … `<unused95>`, then the answer.
+ * - DeepSeek R1 Distill 1.5B: reasoning with **no opening tag** (the chat template already put
+ *   `<think>` into the prompt), then `</think>`, then the answer. Use [implicitOpen] for such models.
+ * - DeepSeek R1 Distill 7B: the runtime already drops the reasoning (empty chunks), nothing to do.
+ * - Generic `<think>` … `</think>` is also recognised.
+ *
+ * Streaming deltas may split a marker across chunks, so undecided text is held back until it can be
+ * classified.
+ *
+ * @param implicitOpen the reply starts inside the reasoning section without an opening marker.
  */
-class ThoughtFilter {
+class ThoughtFilter(implicitOpen: Boolean = false) {
     private val pending = StringBuilder()
-    private var state = State.START
+    private var state = if (implicitOpen) State.THOUGHT else State.START
+    private var close = THINK_CLOSE
+    private var trimLeading = false
 
-    /** Reasoning text seen so far (kept only to report that a reply ran out of room while thinking). */
+    /** Reasoning characters seen so far (used to report a reply that ran out of room while thinking). */
     var thoughtChars = 0
         private set
 
@@ -27,21 +36,23 @@ class ThoughtFilter {
         if (state == State.START) {
             val p = pending.toString()
             val trimmed = p.trimStart()
+            val pair = PAIRS.firstOrNull { trimmed.startsWith(it.first) }
             when {
-                trimmed.startsWith(OPEN) -> {
+                pair != null -> {
                     state = State.THOUGHT
-                    pending.setLength(0); pending.append(trimmed.removePrefix(OPEN))
+                    close = pair.second
+                    pending.setLength(0); pending.append(trimmed.removePrefix(pair.first))
                 }
-                OPEN.startsWith(trimmed) -> return "" // could still become the marker
+                PAIRS.any { it.first.startsWith(trimmed) } -> return "" // could still become a marker
                 else -> { state = State.ANSWER; pending.setLength(0); return p }
             }
         }
         // THOUGHT: wait for the closing marker.
         val p = pending.toString()
-        val end = p.indexOf(CLOSE)
+        val end = p.indexOf(close)
         if (end < 0) {
             // Keep a tail that might be the start of a split closing marker.
-            val keep = (CLOSE.length - 1).coerceAtMost(p.length)
+            val keep = (close.length - 1).coerceAtMost(p.length)
             thoughtChars += p.length - keep
             pending.setLength(0); pending.append(p.takeLast(keep))
             return ""
@@ -50,11 +61,10 @@ class ThoughtFilter {
         state = State.ANSWER
         trimLeading = true
         pending.setLength(0)
-        return afterThought(p.substring(end + CLOSE.length))
+        return afterThought(p.substring(end + close.length))
     }
 
     /** Blank lines between the reasoning and the answer may arrive in later chunks; drop them. */
-    private var trimLeading = false
     private fun afterThought(text: String): String {
         if (!trimLeading) return text
         val t = text.trimStart()
@@ -72,11 +82,14 @@ class ThoughtFilter {
     companion object {
         const val OPEN = "<unused94>"
         const val CLOSE = "<unused95>"
+        const val THINK_OPEN = "<think>"
+        const val THINK_CLOSE = "</think>"
+        private val PAIRS = listOf(OPEN to CLOSE, THINK_OPEN to THINK_CLOSE)
 
-        /** Removes reasoning blocks from complete text (e.g. history saved before this filter). */
-        fun strip(text: String): String {
-            val f = ThoughtFilter()
-            return (f.feed(text) + f.finish())
+        /** Removes a reasoning block from complete text. */
+        fun strip(text: String, implicitOpen: Boolean = false): String {
+            val f = ThoughtFilter(implicitOpen)
+            return f.feed(text) + f.finish()
         }
     }
 }

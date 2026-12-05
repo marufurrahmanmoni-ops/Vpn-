@@ -6,7 +6,7 @@ PocketMed AI is an offline-first medical information assistant for Android. It r
 
 Developer: **Md.Marufur Rahman Moni** (shown with photo on the About screen).
 
-Status: **v0.2.0, phases 1 and 2** of the roadmap (research, architecture, model manager, real on-device inference, chat). Later phases are listed under [Not yet implemented](#not-yet-implemented).
+Status: **v0.3.0, phases 1 and 2** of the roadmap (research, architecture, model manager, real on-device inference, chat). Later phases are listed under [Not yet implemented](#not-yet-implemented).
 
 ---
 
@@ -21,6 +21,7 @@ Everything below was checked against the live sources while building. Nothing wa
 | Base model | `google/medgemma-2-E4B-it`: any-to-any, Gemma 4 architecture, takes text, image and audio input. |
 | MedGemma 2 26B (A4B MoE) | `google/medgemma-2-26B-A4B-it` exists **only as Transformers weights**. There is **no LiteRT-LM build**, so it cannot run in this app. The Model Manager says so instead of offering a download that would fail. |
 | **Free MedGemma (no login)** | `rajpraz/medgemma-1.5-4b-it-litert` → `medgemma-1.5-4b-it_q4_block32_ekv2048.litertlm`, 2,583,871,056 bytes, **not gated**. A community mirror of the official (gated) `litert-community/MedGemma-1.5-4B-IT` file: same name, same exact size, and its card says it is unmodified. I could not compare the hash with the official file, because Google hides the hash of gated files. The app pins the download to commit `2535656a…` and SHA-256 `6778edd3…e6bf51`, so the mirror owner cannot swap the file later. MedGemma 1.5 4B is older than MedGemma 2 and this file is **text only**, with a 2048-token context. The HAI-DEF terms allow redistribution, and the app asks the user to accept them before downloading. No ungated MedGemma 2 build exists. |
+| **DeepSeek (free, no login)** | DeepSeek's newest models, **V4 / V4.1** (`deepseek-ai/DeepSeek-V4.1-Flash`: **763 billion parameters**, MIT), are open and free but **cannot run on any phone**. The newest official DeepSeek models small enough are the **R1 Distill** models, converted to LiteRT-LM by litert-community, MIT licence, ungated: `DeepSeek-R1-Distill-Qwen-1.5B_multi-prefill-seq_q8_ekv4096.litertlm` (1,833,451,520 bytes, sha256 `69b35f01…8c1295`) and `DeepSeek-R1-Distill-Qwen-7B_q4_block32_ekv4096.litertlm` (4,533,698,560 bytes, sha256 `09588010…a914ec`, 12 GB phones). Both are pinned to a commit, because litert-community replaced the 7B file once before. Community "DeepSeek-V4-Pro-Qwen3.5" distills exist but were not made by DeepSeek, and their own card reports they fail on LiteRT-LM 0.20's GPU, so they are not offered. |
 | Ungated fallback | `litert-community/gemma-4-E2B-it-litert-lm` → `gemma-4-E2B-it.litertlm`, 2,588,147,712 bytes, sha256 `181938105e0e…b97139a63c`. A general-purpose model, not medically tuned, and labelled that way in the app. |
 | Integrity | The Hugging Face tree API (`/api/models/{repo}/tree/main`) returns each file's `lfs.oid`, which is its SHA-256. The downloader checks against it. `.litertlm` files start with the magic bytes `LITERTLM`, and the app also checks that header. |
 | Runtime | `com.google.ai.edge.litertlm:litertlm-android:0.20.1`. I checked the API with `javap` against the published AAR and JVM jar: `Engine`, `EngineConfig`, `Backend.CPU/GPU/NPU`, `ConversationConfig(initialMessages=…)`, `sendMessageAsync(): Flow<Message>`, `Content.ImageFile`, `Content.AudioBytes`, `cancelProcess()`, `getBenchmarkInfo()`. The GPU backend needs `uses-native-library libOpenCL.so` in the manifest. |
@@ -31,6 +32,7 @@ Everything below was checked against the live sources while building. Nothing wa
 
 **Model Manager**
 - **Free MedGemma download with no Hugging Face account** (MedGemma 1.5 4B, 2.6 GB, text only). MedGemma 2 still needs a free Hugging Face account and token.
+- **DeepSeek R1 Distill 1.5B and 7B**, free, no login, labelled "general, not medical". Each card shows in red what went wrong when it was tested (see Testing).
 - Before any MedGemma download, the app shows Google's HAI-DEF licence and asks the user to agree.
 - Catalog with RAM and storage compatibility checks per model (MedGemma 2 E4B needs at least 8 GB of phone RAM; 12 GB recommended).
 - Hugging Face token, stored encrypted with an Android Keystore AES-256-GCM key and verified with `whoami`. The app links to the licence page.
@@ -44,6 +46,7 @@ Everything below was checked against the live sources while building. Nothing wa
 - Multi-turn history rebuilt with `initialMessages`, trimmed to a context budget based on the performance mode and device RAM.
 - Image input (camera, gallery, PDF pages rendered to images) and audio input (recordings, or audio files decoded to 16 kHz mono, up to 30 s). Each modality is only sent when the active model supports it.
 - Generation stats come from the runtime's own benchmark data: time to first token, prefill and decode speed. Where a value isn't available, the screen says "not available" rather than inventing one.
+- Hides reasoning sections: DeepSeek 1.5B writes reasoning with no opening tag, then `</think>`; DeepSeek 7B's reasoning arrives as empty chunks; generic `<think>…</think>` is also handled. DeepSeek models get at least 2,048 tokens of reply length, because they used 1,000–1,400 tokens reasoning in tests.
 - Hides MedGemma's internal reasoning section (`<unused94>thought … <unused95>`), which MedGemma 1.5 writes before many answers. The chat shows "Thinking…" meanwhile. If the reply length runs out during reasoning, the app says so instead of showing raw reasoning.
 - Never asks the runtime for more context than the model file supports (2048 tokens for MedGemma 1.5). A reply never takes more than half the context.
 - Safety system prompt: no diagnosis or prescribing, separates extracted, calculated and interpreted values, treats document content as untrusted, never invents unreadable values, and replies in Bengali when asked in Bengali.
@@ -109,11 +112,13 @@ echo "sdk.dir=$ANDROID_HOME" > local.properties
 
 | Check | Result |
 |---|---|
-| Unit tests (`testDebugUnitTest`) | **25/25 passed**: downloader with resume, 401, 416 and size mismatch (6), logic tests for emergency detection, context fitting, prompt, tree parsing, SHA-256, catalog including mirror pinning, WAV and resampling (12), Markdown parser (2), reasoning filter (5) |
+| Unit tests (`testDebugUnitTest`) | **29/29 passed**: downloader with resume, 401, 416 and size mismatch (6), logic tests for emergency detection, context fitting, prompt, tree parsing, SHA-256, catalog including mirror pinning, WAV and resampling (12), Markdown parser (2), reasoning filter including DeepSeek formats (9) |
 | Android Lint | 0 errors |
 | Release APK | Built, 16 KB zipalign check passed, v2 signature, minSdk 29 / target 37, arm64-v8a |
 | Real inference | `tools/inference-check` runs the **same LiteRT-LM calls as the app** on the JVM build of the runtime with Gemma 4 E2B on CPU (x86 host). Streaming, history through `initialMessages`, image input (it correctly read "Haemoglobin: 10.2 g/dL" from a generated image), `cancelProcess()` and benchmark info all worked. That run also caught a Stop-button bug, which is now fixed. |
 | Free MedGemma 1.5, real run | Downloaded from the pinned commit; the SHA-256 matched the pinned value. Loaded text-only on CPU (x86 host, about 8 tokens/s decode). It gave sensible answers in English and Bengali (blood pressure 150/95, fever with sore throat). Each answer recommended seeing a doctor and gave no diagnosis. The reasoning filter hid 1,452 characters of internal reasoning from the Bengali reply. Note: a 4-bit model can make small language slips; one Bengali reply contained two stray Korean characters. |
+| DeepSeek R1 1.5B, real run | SHA-256 matched. CPU on the x86 host: about 14 tokens/s. **Quality was poor:** the English blood-pressure answer gave wrong "normal" values (115/80–145/75), and the Bengali answer was repeated nonsense. The app marks it experimental and shows this warning. |
+| DeepSeek R1 7B, real run | SHA-256 matched. About 7 tokens/s on the x86 host. Clear English answer, but it called 150/95 "stage 1" (current guidelines: stage 2). It misread the Bengali fever question as muscle pain and answered in English. The app shows this warning. **For Bengali and medical questions, MedGemma is the better choice.** |
 | Download integrity | A real 2.6 GB model download matched the Hub's LFS SHA-256. |
 
 **Not tested:** the app has **not run on a physical Android phone or emulator** yet, so phone speeds, GPU and NPU backends and the UI flow are unverified. The gated MedGemma download was not tested because no licence-accepted token was available. The x86 benchmark numbers (about 21 tokens/s decode) say nothing about phone performance and are not shown in the app.

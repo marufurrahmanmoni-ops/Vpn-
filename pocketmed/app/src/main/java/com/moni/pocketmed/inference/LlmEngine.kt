@@ -221,7 +221,10 @@ class LlmEngine(private val context: Context) {
                             topP = settings.topP.toDouble(),
                             temperature = settings.temperature.toDouble(),
                         ),
-                        maxOutputToken = ContextWindow.outputCap(settings.maxOutputTokens, ready?.maxTokens ?: Int.MAX_VALUE),
+                        maxOutputToken = ContextWindow.outputCap(
+                            maxOf(settings.maxOutputTokens, ready?.model?.spec?.minOutputTokens ?: 0),
+                            ready?.maxTokens ?: Int.MAX_VALUE,
+                        ),
                     )
                 )
                 conversationKey = key
@@ -248,7 +251,7 @@ class LlmEngine(private val context: Context) {
         var first = -1L
         isGenerating = true
         lastReplyWasOnlyReasoning = false
-        val thoughts = ThoughtFilter()
+        val thoughts = ThoughtFilter(implicitOpen = ready.model.spec?.reasoningWithoutOpenTag == true)
         try {
             conv.sendMessageAsync(contents).collect { msg ->
                 val raw = msg.contents.contents.filterIsInstance<Content.Text>().joinToString("") { it.text }

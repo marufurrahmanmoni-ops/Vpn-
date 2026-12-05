@@ -115,6 +115,10 @@ fun ModelManagerScreen(c: AppContainer, onBack: () -> Unit) {
             Text(ModelCatalog.MEDGEMMA_26B_NOTE, style = MaterialTheme.typography.bodyMedium)
         }
 
+        SectionCard(stringResource(R.string.deepseek_latest)) {
+            Text(stringResource(R.string.deepseek_latest_body), style = MaterialTheme.typography.bodyMedium)
+        }
+
         SectionCard(stringResource(R.string.import_model)) {
             Text(stringResource(R.string.import_model_body), style = MaterialTheme.typography.bodyMedium)
             importProgress?.let { LinearProgressIndicator(progress = { it }, modifier = Modifier.fillMaxWidth()) }
@@ -209,6 +213,7 @@ private fun CatalogCard(
             color = if (ramGb < spec.minRamGb) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary)
         if (spec.notes.isNotBlank()) Text(spec.notes, style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant)
+        spec.warning?.let { Text("⚠ $it", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error) }
 
         if (installed != null) {
             KeyValue(stringResource(R.string.integrity), when (installed.meta.integrity) {

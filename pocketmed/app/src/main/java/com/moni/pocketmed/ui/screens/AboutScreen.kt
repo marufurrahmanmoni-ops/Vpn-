@@ -79,6 +79,7 @@ fun LicensesScreen(onBack: () -> Unit) {
         Lib("Coil", "Apache License 2.0", "Image thumbnails"),
         Lib("MedGemma 2 model weights (Google)", "Health AI Developer Foundations terms of use", "Downloaded by the user; not bundled"),
         Lib("Gemma 4 model weights (Google)", "Licence shown on the Hugging Face model card", "Downloaded by the user; not bundled"),
+        Lib("DeepSeek R1 Distill model weights (DeepSeek)", "MIT License", "Downloaded by the user; not bundled"),
     )
     ScreenScaffold(stringResource(R.string.open_source_licenses), onBack) {
         libs.forEach { l ->

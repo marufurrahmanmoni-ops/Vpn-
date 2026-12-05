@@ -342,7 +342,7 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
                     val prior = c.chats.messageList(cid).filter { it.id != userMsg.id && it.status != "error" }
                     val history = prior.map { m -> historyTurn(m) }
                     val system = SystemPrompt.build(ready.model.meta.medical, preferBengali())
-                    val budget = ready.maxTokens - turnTokens - ContextWindow.outputCap(s.maxOutputTokens, ready.maxTokens) - ContextWindow.estimateTokens(system)
+                    val budget = ready.maxTokens - turnTokens - ContextWindow.outputCap(maxOf(s.maxOutputTokens, ready.model.spec?.minOutputTokens ?: 0), ready.maxTokens) - ContextWindow.estimateTokens(system)
                     val (kept, dropped) = ContextWindow.fit(history, budget.coerceAtLeast(0))
                     if (dropped > 0) notice.value = ChatNotice.Info("Older messages ($dropped) no longer fit in the context window and were left out.")
                     c.engine.startConversation(cid, system, kept, s)

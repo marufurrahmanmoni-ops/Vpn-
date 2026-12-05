@@ -50,6 +50,8 @@
     <string name="cpu_cores">সিপিইউ কোর</string>
     <string name="decode_speed">উত্তর তৈরির গতি</string>
     <string name="decode_tokens">তৈরি হওয়া টোকেন</string>
+    <string name="deepseek_latest">সর্বশেষ DeepSeek (V4.1)</string>
+    <string name="deepseek_latest_body">DeepSeek-এর সর্বশেষ মডেলগুলো (V4 ও V4.1) ওপেন সোর্স ও বিনামূল্যে, কিন্তু এদের প্যারামিটার কয়েকশো বিলিয়ন (V4.1 Flash: ৭৬৩ বিলিয়ন), তাই কোনো ফোনে চলে না। তালিকার DeepSeek R1 Distill মডেলগুলোই ফোনে চলার মতো সবচেয়ে নতুন অফিসিয়াল DeepSeek মডেল।</string>
     <string name="delete">মুছুন</string>
     <string name="delete_all_chats">সব চ্যাট ও সংযুক্তি মুছুন</string>
     <string name="delete_chat_body">এই চ্যাট ও এর সংযুক্তি ফোন থেকে স্থায়ীভাবে মুছে যাবে।</string>
@@ -138,7 +140,7 @@
     <string name="model_size">মডেলের আকার</string>
     <string name="model_storage">মডেলের জন্য ব্যবহৃত জায়গা</string>
     <string name="models">মডেল</string>
-    <string name="models_credit">MedGemma 2 গুগল Health AI Developer Foundations (HAI-DEF)-এর অংশ হিসেবে তৈরি করেছে। অন-ডিভাইস বিল্ড Hugging Face-এ গুগলের litert-community প্রকাশ করে। এই অ্যাপ গুগলের সাথে যুক্ত বা গুগল দ্বারা অনুমোদিত নয়।</string>
+    <string name="models_credit">MedGemma গুগলের তৈরি, Health AI Developer Foundations (HAI-DEF)-এর অংশ। DeepSeek R1 Distill মডেলগুলো DeepSeek-এর তৈরি (MIT লাইসেন্স)। ফোনে চালানোর বিল্ডগুলো Hugging Face-এ litert-community প্রকাশ করে; বিনামূল্যের MedGemma 1.5 ফাইলটি কমিউনিটির একটি কপি। এই অ্যাপ গুগল বা DeepSeek-এর সঙ্গে যুক্ত নয় এবং তাদের অনুমোদিত নয়।</string>
     <string name="models_credit_title">এআই মডেল</string>
     <string name="more">আরও</string>
     <string name="need_token">এই মডেলটি সীমাবদ্ধ। আগে Hugging Face টোকেন যোগ করুন (এবং মডেল পেজে লাইসেন্স গ্রহণ করুন)।</string>
