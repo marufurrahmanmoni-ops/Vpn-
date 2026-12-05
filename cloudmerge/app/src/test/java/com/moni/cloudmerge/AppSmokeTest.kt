@@ -83,6 +83,17 @@ class AppSmokeTest {
         compose.onNodeWithText(text(R.string.pb_enable)).assertExists()
     }
 
+    @Test fun addAccountOffersWholeDriveOrLimitedAccess() {
+        compose.onAllNodesWithText(text(R.string.nav_accounts))[0].performClick()
+        compose.waitForIdle()
+        // The FAB clears its children's semantics, so find its label in the unmerged tree.
+        compose.onAllNodesWithText(text(R.string.acc_add), useUnmergedTree = true)[0].performClick()
+        compose.waitForIdle()
+        compose.onNodeWithText(text(R.string.access_full)).assertExists()
+        compose.onNodeWithText(text(R.string.access_limited)).assertExists()
+        compose.onNodeWithText(text(R.string.own_add_with_play)).assertExists()
+    }
+
     @Test fun ownClientIsHiddenUntilChosenFromTheMenu() {
         compose.onAllNodesWithText(text(R.string.nav_accounts))[0].performClick()
         compose.waitForIdle()

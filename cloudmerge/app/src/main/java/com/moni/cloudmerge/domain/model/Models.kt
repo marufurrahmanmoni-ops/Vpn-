@@ -14,7 +14,24 @@ data class DriveAccount(
     val excludedFromUnified: Boolean,
     val addedAt: Long,
     val lastSyncAt: Long,
+    val access: DriveAccess = DriveAccess.FULL,
 )
+
+/**
+ * How much of an account's Drive CloudMerge may use.
+ * - [FULL]: the whole Drive (`drive` scope). Google calls this scope *restricted*: an app with more
+ *   than 100 users needs Google's verification and a yearly security assessment.
+ * - [LIMITED]: only files and folders CloudMerge created (`drive.file` scope, non-sensitive). No
+ *   verification limit and no "unverified app" warning, but files made by other apps are invisible.
+ */
+enum class DriveAccess(val scope: String) {
+    FULL("https://www.googleapis.com/auth/drive"),
+    LIMITED("https://www.googleapis.com/auth/drive.file");
+
+    companion object {
+        fun of(name: String?): DriveAccess = entries.firstOrNull { it.name == name } ?: FULL
+    }
+}
 
 enum class AuthState { OK, NEEDS_REAUTH, ERROR }
 

@@ -8,7 +8,7 @@ CloudMerge is a file manager that lets you use several Google Drive accounts tog
 
 | Data | Why | Where it goes |
 |---|---|---|
-| Google Drive files and metadata (scope `https://www.googleapis.com/auth/drive`) | To list, open, upload, download, copy, move, share, trash and analyse the files you choose, across your accounts | Only between your phone and Google's servers (`googleapis.com`) over HTTPS |
+| Google Drive files and metadata. Per account you choose either the whole Drive (scope `https://www.googleapis.com/auth/drive`) or only the files CloudMerge itself created (scope `https://www.googleapis.com/auth/drive.file`) | To list, open, upload, download, copy, move, share, trash and analyse the files you choose, across your accounts | Only between your phone and Google's servers (`googleapis.com`) over HTTPS |
 | Your Google account e-mail, name and photo (scopes `email`, `profile`) | To label your connected accounts | Stored on your phone only |
 | Files and folders you pick on your phone (Storage Access Framework) | To upload, back up, download into or zip/unzip them | Read or written on your phone; uploaded only to your own Drive accounts |
 | Other cloud accounts you add (OneDrive, Dropbox, pCloud, Box, MEGA, SFTP, FTP, WebDAV) and their files | To browse and copy the files you choose | Only between your phone and that provider, through the bundled rclone program. Sign-in tokens and passwords are stored on your phone only (see below) |

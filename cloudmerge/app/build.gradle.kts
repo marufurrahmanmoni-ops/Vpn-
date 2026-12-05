@@ -18,8 +18,8 @@ android {
         applicationId = "com.moni.cloudmerge"
         minSdk = 29 // Android 10
         targetSdk = 37
-        versionCode = 3
-        versionName = "1.2.0"
+        versionCode = 4
+        versionName = "1.3.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
         // CloudMerge's own "Desktop app" OAuth client for signing in through the browser, so accounts
@@ -31,6 +31,12 @@ android {
         fun prop(k: String) = (providers.gradleProperty(k).orNull ?: oauth.getProperty(k) ?: "").trim().replace("\"", "")
         buildConfigField("String", "BROWSER_CLIENT_ID", "\"${prop("browserClientId")}\"")
         buildConfigField("String", "BROWSER_CLIENT_SECRET", "\"${prop("browserClientSecret")}\"")
+        // Access preselected when adding an account (default LIMITED, so strangers do not use up the
+        // 100-user allowance of an unverified app): FULL (whole Drive, needs Google verification for
+        // more than 100 users) or LIMITED (only CloudMerge's own files, no verification). See docs/PUBLISHING.md.
+        val access = prop("defaultDriveAccess").uppercase().ifEmpty { "LIMITED" }
+        require(access == "FULL" || access == "LIMITED") { "defaultDriveAccess must be FULL or LIMITED" }
+        buildConfigField("String", "DEFAULT_DRIVE_ACCESS", "\"$access\"")
     }
 
     signingConfigs {

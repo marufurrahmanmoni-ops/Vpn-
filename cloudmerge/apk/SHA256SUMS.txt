@@ -1,1 +1,1 @@
-927fbe96ce59ea46c18785ed4af1f643ecaef0b92ba97f08a418105422407da9  CloudMerge-1.2.0.apk
+c7becde661f6a622c12cfbfde5fc006f9b2b49bd39525a178a3acc9900eaec66  CloudMerge-1.3.0.apk

@@ -177,4 +177,15 @@ class OwnClientAuthTest {
         assertEquals(builtIn, own.browserClient())
         assertNull(OwnClientAuth(oauth, MemoryStore()).browserClient())
     }
+
+    @Test fun limitedAccessAsksOnlyForCloudMergesOwnFiles() {
+        val own = OwnClientAuth(oauth, MemoryStore(), client)
+        fun scopes(a: com.moni.cloudmerge.domain.model.DriveAccess) =
+            own.begin(null, OwnClientAuth.scopesFor(a)).use { it.authorizationUrl.toHttpUrl().queryParameter("scope")!!.split(' ').toSet() }
+        assertEquals(setOf("https://www.googleapis.com/auth/drive.file"), scopes(com.moni.cloudmerge.domain.model.DriveAccess.LIMITED))
+        assertEquals(setOf("https://www.googleapis.com/auth/drive"), scopes(com.moni.cloudmerge.domain.model.DriveAccess.FULL))
+        assertEquals(listOf("https://www.googleapis.com/auth/drive.file", "email", "profile"),
+            com.moni.cloudmerge.data.auth.GoogleAuthManager.scopesFor(com.moni.cloudmerge.domain.model.DriveAccess.LIMITED).map { it.scopeUri })
+        assertEquals(com.moni.cloudmerge.domain.model.DriveAccess.FULL, com.moni.cloudmerge.domain.model.DriveAccess.of(null))
+    }
 }

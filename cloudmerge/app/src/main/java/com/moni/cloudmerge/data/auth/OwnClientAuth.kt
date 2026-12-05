@@ -179,6 +179,8 @@ class OwnClientAuth(
 
         /** Only Drive: the account e-mail is read from Drive's `about` endpoint. */
         val SCOPES = listOf(GoogleAuthManager.DRIVE_SCOPE)
+
+        fun scopesFor(access: com.moni.cloudmerge.domain.model.DriveAccess) = listOf(access.scope)
         private const val CLIENT = "client.v1"
         private const val PREFIX = "acct-"
 

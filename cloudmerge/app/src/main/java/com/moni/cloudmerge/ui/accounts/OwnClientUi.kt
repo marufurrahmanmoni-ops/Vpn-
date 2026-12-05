@@ -32,6 +32,12 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import com.moni.cloudmerge.R
 import com.moni.cloudmerge.data.auth.OAuthClient
+import com.moni.cloudmerge.domain.model.DriveAccess
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.RadioButton
+import androidx.compose.ui.semantics.Role
 
 /** Opens Google's sign-in page in the user's real browser (never a WebView). */
 fun openInBrowser(context: Context, url: String) {
@@ -60,20 +66,39 @@ fun OwnClientCard(client: OAuthClient?, onEdit: () -> Unit, onGuide: () -> Unit,
     }
 }
 
+/**
+ * Adding an account: first how much of Drive CloudMerge may use, then how to sign in.
+ * [browser] is false when only the phone's account list is available.
+ */
 @Composable
-fun AddMethodDialog(onDismiss: () -> Unit, onPlay: () -> Unit, onOwn: () -> Unit) {
+fun AddMethodDialog(initial: DriveAccess, browser: Boolean, onDismiss: () -> Unit, onPlay: (DriveAccess) -> Unit, onOwn: (DriveAccess) -> Unit) {
+    var access by remember { mutableStateOf(initial) }
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.acc_add)) },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                OutlinedButton(onClick = onOwn, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.own_add_with_own)) }
-                OutlinedButton(onClick = onPlay, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.own_add_with_play)) }
+            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(stringResource(R.string.access_choose), style = MaterialTheme.typography.titleSmall)
+                AccessOption(access == DriveAccess.FULL, R.string.access_full, R.string.access_full_desc) { access = DriveAccess.FULL }
+                AccessOption(access == DriveAccess.LIMITED, R.string.access_limited, R.string.access_limited_desc) { access = DriveAccess.LIMITED }
+                if (browser) OutlinedButton(onClick = { onOwn(access) }, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.own_add_with_own)) }
+                OutlinedButton(onClick = { onPlay(access) }, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.own_add_with_play)) }
             }
         },
         confirmButton = {},
         dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
     )
+}
+
+@Composable
+private fun AccessOption(selected: Boolean, title: Int, desc: Int, onSelect: () -> Unit) {
+    Row(Modifier.fillMaxWidth().selectable(selected, onClick = onSelect, role = Role.RadioButton), verticalAlignment = Alignment.Top) {
+        RadioButton(selected, onClick = null, modifier = Modifier.padding(top = 2.dp, end = 8.dp))
+        Column {
+            Text(stringResource(title), style = MaterialTheme.typography.bodyLarge)
+            Text(stringResource(desc), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+    }
 }
 
 @Composable

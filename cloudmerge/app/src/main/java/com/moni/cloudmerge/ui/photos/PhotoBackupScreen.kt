@@ -158,7 +158,7 @@ class PhotoBackupViewModel @Inject constructor(
     private fun browserConsent(a: DriveAccount) {
         browserJob?.cancel()
         browserJob = viewModelScope.launch {
-            val session = runCatching { own.begin(a.email, OwnClientAuth.SCOPES + PhotosLibraryApi.SCOPE) }.getOrElse { _events.send(PhotoEvent.Message(UiText.of(it))); return@launch }
+            val session = runCatching { own.begin(a.email, OwnClientAuth.scopesFor(a.access) + PhotosLibraryApi.SCOPE) }.getOrElse { _events.send(PhotoEvent.Message(UiText.of(it))); return@launch }
             try {
                 browserUrl.value = session.authorizationUrl
                 _events.send(PhotoEvent.Browser(session.authorizationUrl))
@@ -168,7 +168,7 @@ class PhotoBackupViewModel @Inject constructor(
                 auth.remember(temp, tokens.accessToken)
                 val email = drive.about(temp).user?.emailAddress?.lowercase()
                 if (email != a.id.lowercase()) { _events.send(PhotoEvent.Message(UiText.Res(R.string.pb_wrong_account, a.email))); return@launch }
-                own.saveCredential(a.id, session.client, tokens, OwnClientAuth.SCOPES + PhotosLibraryApi.SCOPE)
+                own.saveCredential(a.id, session.client, tokens, OwnClientAuth.scopesFor(a.access) + PhotosLibraryApi.SCOPE)
                 choose(a.id)
             } catch (e: kotlinx.coroutines.CancellationException) { throw e
             } catch (e: Exception) { _events.send(PhotoEvent.Message(UiText.Res(R.string.acc_auth_failed, e.message ?: e.javaClass.simpleName)))

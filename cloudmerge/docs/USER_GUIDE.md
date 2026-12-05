@@ -2,7 +2,7 @@
 
 ## বাংলায় দ্রুত শুরু (Bengali quick start)
 
-1. `apk/CloudMerge-1.2.0.apk` ফোনে ইনস্টল করুন ("Install unknown apps" অনুমতি দিন)।
+1. `apk/CloudMerge-1.3.0.apk` ফোনে ইনস্টল করুন ("Install unknown apps" অনুমতি দিন)।
 2. একবার Google Cloud সেটআপ করুন: [GOOGLE_CLOUD_SETUP.md](GOOGLE_CLOUD_SETUP.md)। এটি ছাড়া Google সাইন-ইন হবে না। প্রতিটি অ্যাকাউন্ট **Test users** তালিকায় যোগ করুন।
 3. অ্যাপ খুলুন → **Accounts** → **Add Google account** → অ্যাকাউন্ট বাছুন → Google-এর সম্মতি স্ক্রিনে **Continue**। সব অ্যাকাউন্টের জন্য একই কাজ করুন।
 4. **Home**-এ সব অ্যাকাউন্টের মোট জায়গা দেখবেন। **Files → Unified Drive**-এ সব Drive একসাথে একটি ড্রাইভ হিসেবে দেখা যায়।
@@ -16,6 +16,9 @@
 - **Sync tasks:** Settings → *Sync tasks* → ফোনের ফোল্ডার ও Drive ফোল্ডার বাছুন; শুধু আপলোড, শুধু ডাউনলোড বা দুই দিকেই; কত সময় পরপর চলবে ঠিক করুন।
 - **Files অ্যাপ:** Android-এর Files অ্যাপে "CloudMerge" দেখা যাবে। **Wi-Fi share:** Settings → *Files app & Wi-Fi share* → Start; একই Wi-Fi-এর কম্পিউটার থেকে দেখানো ঠিকানায় WebDAV দিয়ে যুক্ত হোন।
 - **অন্যান্য ক্লাউড:** Settings → *Other clouds* → *Add cloud* → OneDrive/Dropbox/pCloud/Box (ব্রাউজারে সাইন-ইন) বা MEGA/SFTP/FTP/WebDAV (ফর্ম)। ফাইল ফোনে নামানো, আপলোড বা Unified Drive-এ কপি করা যায়।
+
+নতুন (1.3.0):
+- **অ্যাক্সেস বাছাই:** অ্যাকাউন্ট যোগ করার সময় *পুরো Drive* বা *শুধু CloudMerge-এর ফাইল* বাছুন। দ্বিতীয়টিতে Google কোনো সতর্কবার্তা দেখায় না, যে কেউ ব্যবহার করতে পারে; তবে Drive-এ আগে থেকে থাকা ফাইল দেখা যায় না। পরে Accounts → ⋮ থেকে বদলানো যায়।
 
 নতুন (1.2.0):
 - **Photo backup:** Settings → *Photo backup* → *Back up photos automatically* চালু করুন → ছবি পড়ার অনুমতি দিন। নতুন ছবি/ভিডিও নিজে থেকেই Unified Drive-এর `Photos/বছর/মাস` ফোল্ডারে যায়। চাইলে *Google Photos*-এ একটি অ্যাকাউন্ট বাছুন; প্রথমবার Google অনুমতি চাইবে। ফোন থেকে কিছু মোছা হয় না। Google Photos-এ পাঠাতে হলে Google Cloud প্রজেক্টে **Photos Library API** চালু থাকতে হবে।
@@ -87,6 +90,12 @@ What to expect:
 - Android 15 and newer limit background data transfers to about 6 hours a day. Opening the app lets them continue.
 
 ## 6. Accounts
+
+When you add an account you choose what CloudMerge may use:
+- **Whole Drive:** see, copy and move every file. Until the developer gets Google's verification, Google shows an *unverified app* page (tap *Advanced → Go to CloudMerge*), and at most 100 people can use this.
+- **Only CloudMerge's files:** uploads, photo backup, sync, backups and combined free space work, with no warning and no limit, but files from other apps or the web are not shown.
+
+Switch later with ⋮ → *Switch to … access* (you sign in again).
 
 For each account: storage bar, free space, status (*Connected* / *Sign-in required* / *Error*). Actions:
 - **Rename** (display name in CloudMerge only)

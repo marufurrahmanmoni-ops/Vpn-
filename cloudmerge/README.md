@@ -10,7 +10,7 @@ CloudMerge is a native Android app that combines several Google Drive accounts i
 
 ## Install
 
-1. Download [`apk/CloudMerge-1.2.0.apk`](apk/CloudMerge-1.2.0.apk) and check it against [`apk/SHA256SUMS.txt`](apk/SHA256SUMS.txt).
+1. Download [`apk/CloudMerge-1.3.0.apk`](apk/CloudMerge-1.3.0.apk) and check it against [`apk/SHA256SUMS.txt`](apk/SHA256SUMS.txt).
 2. Open it on your phone and allow "Install unknown apps" for your browser or file manager when asked.
 3. Do the Google Cloud setup in [docs/GOOGLE_CLOUD_SETUP.md](docs/GOOGLE_CLOUD_SETUP.md). The APK is signed with the development key in `keystore/`, whose SHA-1 is already filled in there.
 4. Open CloudMerge → **Accounts** → **Add Google account**.
@@ -23,6 +23,7 @@ To build it yourself, see [docs/BUILD.md](docs/BUILD.md).
 |---|---|
 | [docs/USER_GUIDE.md](docs/USER_GUIDE.md) | How to use every screen (English and Bengali quick start) |
 | [docs/GOOGLE_CLOUD_SETUP.md](docs/GOOGLE_CLOUD_SETUP.md) | OAuth client, consent screen, test users, scopes and verification |
+| [docs/PUBLISHING.md](docs/PUBLISHING.md) | Letting anyone sign in: publishing, the two access levels, Google verification and CASA |
 | [docs/BUILD.md](docs/BUILD.md) | Debug and release builds, signing, tests, CI |
 | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | Layers, modules, the transfer engine and data-safety rules |
 | [docs/DATABASE_SCHEMA.md](docs/DATABASE_SCHEMA.md) | Room tables and indices |
@@ -34,7 +35,7 @@ To build it yourself, see [docs/BUILD.md](docs/BUILD.md).
 
 | Area | Feature | Status |
 |---|---|---|
-| Accounts | Add any number of accounts through Google's own consent screen. CloudMerge sets no limit, but in Testing mode Google allows 100 test users. | Built |
+| Accounts | Add any number of accounts through Google's own consent screen. CloudMerge sets no limit; Google's limits are explained in [PUBLISHING.md](docs/PUBLISHING.md). | Built |
 | | Quota per account, rename, remove (revokes access), reconnect, and a "needs sign-in" state when access expires | Built |
 | | Token refresh: tokens are kept in memory only and re-requested from Google Play services; one retry on HTTP 401 | Tested (Drive client) |
 | Unified storage | Combined total, used and free space; excluding accounts; marking one as preferred | Built |
@@ -63,6 +64,7 @@ To build it yourself, see [docs/BUILD.md](docs/BUILD.md).
 | | Optional AES-256-GCM encryption before upload; key wrapped by Android Keystore; exportable recovery key (PBKDF2-SHA256, 310 000 iterations) | Tested (crypto format) |
 | | HTTPS only (no cleartext), no analytics, no ads, minimal permissions, app data excluded from backups, secure logout | Built |
 | UI | 5 tabs (Home, Files, Transfers, Accounts, Settings); light, dark, AMOLED, Material You; English and Bengali | Smoke-tested |
+| Access level | Per account: **Whole Drive** (`drive`) or **Only CloudMerge's files** (`drive.file`, no Google verification needed, no user limit). Chosen when adding an account; switch in Accounts › ⋮. Shared drives are hidden for limited accounts | Tested (requested scopes; stored per account; database upgrade keeps old accounts on whole Drive; add-account dialog). Real Google consent: Built |
 | Own Google client | Sign in through the browser with an OAuth client from **your own** Google Cloud project (loopback redirect on 127.0.0.1, PKCE S256), like rclone. CloudMerge's 100-user Testing limit then doesn't apply to you. The refresh token is stored on the phone, encrypted with an Android Keystore key, and is revoked on remove / secure logout | Tested (OAuth flow against a local fake Google; PKCE golden value; token refresh, rotation, `invalid_grant` → reconnect). Real Google sign-in: Built |
 | Sync tasks | Phone folder ↔ Unified Drive or one account's folder: upload-only, download-only or two-way; copy or mirror (deletes extras only when you switch it on); conflicts kept as both versions; schedule every N minutes/hours with Wi-Fi/charging conditions; run history | Tested (planner: 16 cases; bookkeeping with fake Drive) |
 | Files app | CloudMerge appears in Android's Files app and every "Open/Save" picker: Unified Drive and each account; open (seekable streaming), save (queued verified upload), new folder, rename, delete (to trash). Off while app lock is on | Built (path tree tested) |
@@ -83,8 +85,8 @@ To build it yourself, see [docs/BUILD.md](docs/BUILD.md).
 
 ## Known limitations
 
-- **Google's rules apply.** The full `drive` scope is a *restricted* scope. Personal use works in Testing mode for up to 100 test users, and Google may ask them to sign in again after about 7 days. Publishing on Google Play needs OAuth verification and a yearly CASA security assessment. Details: [GOOGLE_CLOUD_SETUP.md](docs/GOOGLE_CLOUD_SETUP.md#publishing-verification).
-- **Accounts must be on the phone.** Android's sign-in flow lists the Google accounts in system Settings → Accounts. You can add one from Google's account picker.
+- **Google's rules apply.** Whole-Drive access (`drive`) is a *restricted* scope: until Google verifies the app (with a yearly CASA security assessment) at most 100 people can grant it, and they see an "unverified app" warning. Accounts added with *Only CloudMerge's files* (`drive.file`) have neither limit, but they can't see files CloudMerge did not create. How to open the app to everyone: [PUBLISHING.md](docs/PUBLISHING.md).
+- **Accounts on the phone or in the browser.** Google Play services lists only accounts in system Settings → Accounts; *Sign in with the browser* works with any account.
 - **Background limits.** Android 15+ limits data-sync foreground work to about 6 hours a day. Long queues continue the next day or when you open the app.
 - **Encrypted uploads restart** after an interruption instead of resuming (the encryption nonce must never be reused).
 - **Shared-in files** (Share → CloudMerge) are copied into private app storage first, then uploaded and deleted. Copies of failed uploads are removed after 14 days.
@@ -104,7 +106,7 @@ cloudmerge/
 │   ├── data/        Drive client, Room, auth, repositories, transfer engine, workers, backup, sync, security
 │   ├── di/          Hilt modules
 │   └── ui/          Compose screens + ViewModels
-├── app/src/test/    unit, Robolectric, MockWebServer and end-to-end tests (119)
+├── app/src/test/    unit, Robolectric, MockWebServer and end-to-end tests (123)
 ├── app/schemas/     Room schema (generated)
 ├── docs/            documentation
 ├── keystore/        development signing key (public on purpose — see BUILD.md)

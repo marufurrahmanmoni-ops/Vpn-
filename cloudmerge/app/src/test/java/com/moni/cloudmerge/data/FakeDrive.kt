@@ -58,6 +58,8 @@ class FakeDrive(private val baseUrl: () -> HttpUrl) : Dispatcher() {
         log += "$account $method $path"
         fun visible(f: File) = f.account == account || account in f.sharedWith
         when {
+            method == "GET" && path == "/drive/v3/about" -> return MockResponse.Builder().code(200).addHeader("Content-Type", "application/json")
+                .body("""{"user":{"emailAddress":"$account","displayName":"Test"},"storageQuota":{"limit":"16106127360","usage":"0"}}""").build()
             method == "POST" && path == "/upload/drive/v3/files" -> {
                 val meta = DriveJson.decodeFromString(DriveFileMetadata.serializer(), body.decodeToString())
                 val sid = "s${ids.incrementAndGet()}"

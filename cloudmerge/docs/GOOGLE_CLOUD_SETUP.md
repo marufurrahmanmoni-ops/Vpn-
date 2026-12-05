@@ -11,7 +11,7 @@ Why this can't be fully automatic: Google requires the project owner to sign in 
 | Package name | `com.moni.cloudmerge` |
 | SHA-1 (prebuilt APK and debug builds, key in `keystore/dev-debug.keystore`) | `56:C7:34:5C:82:2A:9D:7C:48:EB:B9:FE:80:63:C7:C1:B4:DB:61:AA` |
 | SHA-256 (same key) | `E7:A9:0E:B7:FF:95:83:03:12:FE:A4:96:D7:E5:C5:77:B1:C2:5E:98:EF:95:4F:EF:A6:97:1C:58:44:ED:76:45` |
-| Scopes | `https://www.googleapis.com/auth/drive`, `email`, `profile` (`openid`) |
+| Scopes | `https://www.googleapis.com/auth/drive` (whole Drive) or `https://www.googleapis.com/auth/drive.file` (limited), `email`, `profile` (`openid`) |
 
 If you sign with your own release key, add a second Android client with that key's SHA-1. Print it with `keytool -list -v -keystore your.jks -alias your-alias`.
 
@@ -35,7 +35,7 @@ Open **Google Auth Platform** in the project (`https://console.cloud.google.com/
 
 1. **Branding:** app name `CloudMerge`, your support e-mail, developer contact e-mail. Save.
 2. **Audience:** user type **External**, publishing status **Testing**. Under **Test users**, add every Google account you want to connect (up to 100).
-3. **Data access → Add or remove scopes:** add `.../auth/drive`, `.../auth/userinfo.email`, `.../auth/userinfo.profile`. Save.
+3. **Data access → Add or remove scopes:** add `.../auth/drive`, `.../auth/drive.file`, `.../auth/userinfo.email`, `.../auth/userinfo.profile`. Save. (`drive.file` is used by accounts added with *Only CloudMerge's files*.)
 4. **Clients → Create client:** type **Android**, package name `com.moni.cloudmerge`, SHA-1 from the table above. Create.
 
 No client ID has to be copied into the app. Google matches the package and certificate. Changes can take a few minutes to apply.
@@ -85,4 +85,4 @@ The full `drive` scope is a **restricted scope**. Testing mode is fine for perso
 3. Pass a yearly **CASA** (Cloud Application Security Assessment) for restricted scopes, through a Google-approved assessor.
 4. On Google Play, also complete the Data safety form. It matches the privacy policy: no data is collected or shared.
 
-CloudMerge does not bypass any of this. A narrower scope such as `drive.file` would avoid verification. However, it only grants access to files the app itself created or the user picked, so CloudMerge could not show or move your existing files.
+CloudMerge does not bypass any of this. Accounts added with *Only CloudMerge's files* use the non-sensitive `drive.file` scope, which needs no assessment, but they can't see files CloudMerge did not create. The full step-by-step, with text you can paste, is in [PUBLISHING.md](PUBLISHING.md).

@@ -1,5 +1,6 @@
 package com.moni.cloudmerge.data.db
 
+import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.Index
 import androidx.room.PrimaryKey
@@ -24,6 +25,8 @@ data class AccountEntity(
     val changesPageToken: String? = null,
     val indexComplete: Boolean = false,
     val sortIndex: Int = 0,
+    /** DriveAccess: FULL (whole Drive) or LIMITED (only files CloudMerge created). */
+    @ColumnInfo(defaultValue = "FULL") val access: String = "FULL",
 )
 
 /** Local metadata cache: offline browsing, global search, analytics and duplicate detection. */

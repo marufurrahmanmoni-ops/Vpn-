@@ -70,6 +70,7 @@ import com.moni.cloudmerge.data.repo.AccountRepository
 import com.moni.cloudmerge.data.sync.IndexSync
 import com.moni.cloudmerge.domain.model.AuthState
 import com.moni.cloudmerge.domain.model.DriveAccount
+import com.moni.cloudmerge.domain.model.DriveAccess
 import com.moni.cloudmerge.ui.common.ConfirmDialog
 import com.moni.cloudmerge.ui.common.StorageBar
 import com.moni.cloudmerge.ui.common.TextInputDialog
@@ -110,18 +111,23 @@ class AccountsViewModel @Inject constructor(
 
     fun clearOwnClient() = own.clearClient()
 
+    /** Access preselected in the add-account dialog (set by the build, see docs/PUBLISHING.md). */
+    val defaultAccess = DriveAccess.of(com.moni.cloudmerge.BuildConfig.DEFAULT_DRIVE_ACCESS)
+    /** Access asked for in the Google Play services flow that is waiting for its result. */
+    private var pendingAccess = defaultAccess
+
     /** Sign-in in the system browser with the user's own OAuth client (loopback redirect + PKCE). */
-    fun addWithOwnClient(loginHint: String? = null) {
+    fun addWithOwnClient(loginHint: String? = null, access: DriveAccess = defaultAccess) {
         browserJob?.cancel()
         browserJob = viewModelScope.launch {
-            val session = runCatching { own.begin(loginHint) }.getOrElse { _events.send(AccountsEvent.Message(UiText.of(it))); return@launch }
+            val session = runCatching { own.begin(loginHint, OwnClientAuth.scopesFor(access)) }.getOrElse { _events.send(AccountsEvent.Message(UiText.of(it))); return@launch }
             try {
                 browserSignIn.value = session.authorizationUrl
                 _events.send(AccountsEvent.OpenBrowser(session.authorizationUrl))
                 val tokens = session.awaitTokens()
                 busy.value = true
-                val account = repo.addAuthorized(tokens.accessToken, null)
-                own.saveCredential(account.id, session.client, tokens)
+                val account = repo.addAuthorized(tokens.accessToken, null, access)
+                own.saveCredential(account.id, session.client, tokens, OwnClientAuth.scopesFor(access))
                 _events.send(AccountsEvent.Message(UiText.Res(R.string.acc_added, account.email)))
                 indexSync.syncNow()
             } catch (e: kotlinx.coroutines.CancellationException) {
@@ -149,9 +155,12 @@ class AccountsViewModel @Inject constructor(
         busy.value = false
     }
 
-    fun addAccount() = start { auth.beginAddAccount() }
-    fun reconnect(account: DriveAccount) {
-        if (own.hasCredential(account.id)) addWithOwnClient(account.email) else start { auth.beginReauthorize(account.email) }
+    fun addAccount(access: DriveAccess = defaultAccess) { pendingAccess = access; start { auth.beginAddAccount(access) } }
+
+    /** Signs in again, optionally switching between full and limited access. */
+    fun reconnect(account: DriveAccount, access: DriveAccess = account.access) {
+        if (own.hasCredential(account.id)) addWithOwnClient(account.email, access)
+        else { pendingAccess = access; start { auth.beginReauthorize(account.email, access) } }
     }
 
     private fun start(block: suspend () -> GoogleAuthManager.Outcome) = viewModelScope.launch {
@@ -175,7 +184,7 @@ class AccountsViewModel @Inject constructor(
     }
 
     private suspend fun register(outcome: GoogleAuthManager.Outcome.Authorized) {
-        val account = repo.addAuthorized(outcome.accessToken, outcome.email)
+        val account = repo.addAuthorized(outcome.accessToken, outcome.email, pendingAccess)
         _events.send(AccountsEvent.Message(UiText.Res(R.string.acc_added, account.email)))
         indexSync.syncNow()
     }
@@ -198,6 +207,7 @@ fun AccountsScreen(onOwnClientGuide: () -> Unit = {}, vm: AccountsViewModel = hi
     val ownClient by vm.ownClient.collectAsState()
     val browserUrl by vm.browserSignIn.collectAsState()
     var chooseMethod by remember { mutableStateOf(false) }
+    var switchTarget by remember { mutableStateOf<DriveAccount?>(null) }
     var editOwnClient by remember { mutableStateOf(false) }
     val launcher = rememberLauncherForActivityResult(ActivityResultContracts.StartIntentSenderForResult()) { vm.onAuthResult(it.resultCode, it.data) }
 
@@ -225,7 +235,7 @@ fun AccountsScreen(onOwnClientGuide: () -> Unit = {}, vm: AccountsViewModel = hi
             })
         },
         floatingActionButton = {
-            ExtendedFloatingActionButton(onClick = { if (ownClient != null || vm.browserAvailable) chooseMethod = true else vm.addAccount() }, icon = { Icon(Icons.Outlined.Add, null) }, text = { Text(stringResource(R.string.acc_add)) })
+            ExtendedFloatingActionButton(onClick = { chooseMethod = true }, icon = { Icon(Icons.Outlined.Add, null) }, text = { Text(stringResource(R.string.acc_add)) })
         },
     ) { padding ->
         Column(Modifier.padding(padding).fillMaxSize()) {
@@ -240,7 +250,7 @@ fun AccountsScreen(onOwnClientGuide: () -> Unit = {}, vm: AccountsViewModel = hi
                     Spacer(Modifier.height(12.dp))
                 }
                 items(accounts, key = { it.id }) { a ->
-                    AccountCard(a, onReconnect = { vm.reconnect(a) }, onRename = { renameTarget = a }, onRemove = { removeTarget = a },
+                    AccountCard(a, onReconnect = { vm.reconnect(a) }, onSwitchAccess = { switchTarget = a }, onRename = { renameTarget = a }, onRemove = { removeTarget = a },
                         onPreferred = { vm.setPreferred(a) }, onExclude = { vm.setExcluded(a, !a.excludedFromUnified) }, onSync = { vm.syncIndex() })
                     Spacer(Modifier.height(12.dp))
                 }
@@ -253,8 +263,16 @@ fun AccountsScreen(onOwnClientGuide: () -> Unit = {}, vm: AccountsViewModel = hi
             vm.rename(a, it); renameTarget = null
         }
     }
-    if (chooseMethod) AddMethodDialog(onDismiss = { chooseMethod = false },
-        onPlay = { chooseMethod = false; vm.addAccount() }, onOwn = { chooseMethod = false; vm.addWithOwnClient() })
+    if (chooseMethod) AddMethodDialog(vm.defaultAccess, browser = ownClient != null || vm.browserAvailable, onDismiss = { chooseMethod = false },
+        onPlay = { chooseMethod = false; vm.addAccount(it) }, onOwn = { chooseMethod = false; vm.addWithOwnClient(access = it) })
+    switchTarget?.let { a ->
+        val to = if (a.access == DriveAccess.FULL) DriveAccess.LIMITED else DriveAccess.FULL
+        ConfirmDialog(stringResource(if (to == DriveAccess.FULL) R.string.access_switch_full else R.string.access_switch_limited),
+            stringResource(if (to == DriveAccess.FULL) R.string.access_full_desc else R.string.access_limited_desc),
+            stringResource(R.string.acc_reconnect), onDismiss = { switchTarget = null }) {
+            vm.reconnect(a, to); switchTarget = null
+        }
+    }
     if (editOwnClient) OwnClientDialog(ownClient, onDismiss = { editOwnClient = false }, onGuide = onOwnClientGuide) { id, secret ->
         vm.saveOwnClient(id, secret); editOwnClient = false
     }
@@ -268,7 +286,7 @@ fun AccountsScreen(onOwnClientGuide: () -> Unit = {}, vm: AccountsViewModel = hi
 
 @Composable
 private fun AccountCard(
-    a: DriveAccount, onReconnect: () -> Unit, onRename: () -> Unit, onRemove: () -> Unit,
+    a: DriveAccount, onReconnect: () -> Unit, onSwitchAccess: () -> Unit, onRename: () -> Unit, onRemove: () -> Unit,
     onPreferred: () -> Unit, onExclude: () -> Unit, onSync: () -> Unit,
 ) {
     var menu by remember { mutableStateOf(false) }
@@ -284,6 +302,7 @@ private fun AccountCard(
                         if (a.preferred) Icon(Icons.Outlined.Star, stringResource(R.string.acc_preferred), Modifier.padding(start = 4.dp).size(18.dp), tint = Color(0xFFF2B600))
                     }
                     Text(a.email, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    if (a.access == DriveAccess.LIMITED) Text(stringResource(R.string.access_limited_badge), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.tertiary)
                 }
                 IconButton(onClick = { menu = true }) { Icon(Icons.Outlined.MoreVert, stringResource(R.string.more)) }
                 DropdownMenu(menu, onDismissRequest = { menu = false }) {
@@ -291,6 +310,7 @@ private fun AccountCard(
                     DropdownMenuItem(text = { Text(stringResource(R.string.acc_set_preferred)) }, onClick = { menu = false; onPreferred() })
                     DropdownMenuItem(text = { Text(stringResource(if (a.excludedFromUnified) R.string.acc_include else R.string.acc_exclude)) }, onClick = { menu = false; onExclude() })
                     DropdownMenuItem(text = { Text(stringResource(R.string.acc_reconnect)) }, onClick = { menu = false; onReconnect() })
+                    DropdownMenuItem(text = { Text(stringResource(if (a.access == DriveAccess.FULL) R.string.access_switch_limited else R.string.access_switch_full)) }, onClick = { menu = false; onSwitchAccess() })
                     DropdownMenuItem(text = { Text(stringResource(R.string.acc_sync_index)) }, onClick = { menu = false; onSync() })
                     DropdownMenuItem(text = { Text(stringResource(R.string.remove)) }, onClick = { menu = false; onRemove() })
                 }

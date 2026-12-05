@@ -16,6 +16,7 @@ import com.moni.cloudmerge.data.db.AccountDao
 import com.moni.cloudmerge.data.drive.ReauthRequiredException
 import com.moni.cloudmerge.data.drive.TokenProvider
 import com.moni.cloudmerge.domain.model.AuthState
+import com.moni.cloudmerge.domain.model.DriveAccess
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.sync.Mutex
@@ -53,9 +54,9 @@ class GoogleAuthManager @Inject constructor(
         data class NeedsUi(val pendingIntent: PendingIntent) : Outcome
     }
 
-    private fun request(email: String?, selectAccount: Boolean): AuthorizationRequest =
+    private fun request(email: String?, selectAccount: Boolean, access: DriveAccess): AuthorizationRequest =
         AuthorizationRequest.builder()
-            .setRequestedScopes(SCOPES)
+            .setRequestedScopes(scopesFor(access))
             .apply {
                 email?.let { setAccount(Account(it, "com.google")) }
                 if (selectAccount) setPrompt(AuthorizationRequest.Prompt.SELECT_ACCOUNT)
@@ -63,10 +64,10 @@ class GoogleAuthManager @Inject constructor(
             .build()
 
     /** Starts adding a new account: always shows the account chooser so a different account can be picked. */
-    suspend fun beginAddAccount(): Outcome = toOutcome(client.authorize(request(email = null, selectAccount = true)).await())
+    suspend fun beginAddAccount(access: DriveAccess): Outcome = toOutcome(client.authorize(request(email = null, selectAccount = true, access)).await())
 
     /** Starts re-authorization for a known account (shows consent if needed). */
-    suspend fun beginReauthorize(email: String): Outcome = toOutcome(client.authorize(request(email, selectAccount = false)).await())
+    suspend fun beginReauthorize(email: String, access: DriveAccess): Outcome = toOutcome(client.authorize(request(email, selectAccount = false, access)).await())
 
     /** Completes a flow after the IntentSender returned. */
     fun completeFromIntent(data: Intent?): Outcome.Authorized {
@@ -93,9 +94,10 @@ class GoogleAuthManager @Inject constructor(
         val mutex = locks.getOrPut(accountId) { Mutex() }
         return mutex.withLock {
             cache[accountId]?.takeIf { it.expiresAt > System.currentTimeMillis() }?.let { return@withLock it.token }
-            val email = accountDao.get(accountId)?.email ?: accountId
+            val entity = accountDao.get(accountId)
+            val email = entity?.email ?: accountId
             val result = try {
-                client.authorize(request(email, selectAccount = false)).await()
+                client.authorize(request(email, selectAccount = false, DriveAccess.of(entity?.access))).await()
             } catch (e: Exception) {
                 SafeLog.w("silent authorization failed", e)
                 throw java.io.IOException("Google authorization unavailable: ${e.javaClass.simpleName}", e)
@@ -175,10 +177,11 @@ class GoogleAuthManager @Inject constructor(
     /** Secure logout for one account: drop cached token and revoke the app's Drive grant. */
     suspend fun revoke(accountId: String) {
         if (own.hasCredential(accountId)) { cache.remove(accountId); own.revoke(accountId); return }
-        val email = accountDao.get(accountId)?.email ?: accountId
+        val entity = accountDao.get(accountId)
+        val email = entity?.email ?: accountId
         cache.remove(accountId)?.let { runCatching { client.clearToken(ClearTokenRequest.builder().setToken(it.token).build()).await() } }
         runCatching {
-            client.revokeAccess(RevokeAccessRequest.builder().setAccount(Account(email, "com.google")).setScopes(SCOPES).build()).await()
+            client.revokeAccess(RevokeAccessRequest.builder().setAccount(Account(email, "com.google")).setScopes(scopesFor(DriveAccess.of(entity?.access))).build()).await()
         }.onFailure { SafeLog.w("revoke failed", it) }
     }
 
@@ -188,10 +191,12 @@ class GoogleAuthManager @Inject constructor(
         /**
          * Full Drive access is required to browse, move and copy existing files. It is a *restricted*
          * scope: public distribution needs Google OAuth verification + a security assessment.
-         * See docs/GOOGLE_CLOUD_SETUP.md.
+         * [DriveAccess.LIMITED] uses the non-sensitive `drive.file` scope instead. See docs/PUBLISHING.md.
          */
-        const val DRIVE_SCOPE = "https://www.googleapis.com/auth/drive"
-        val SCOPES = listOf(Scope(DRIVE_SCOPE), Scope("email"), Scope("profile"))
+        val DRIVE_SCOPE = DriveAccess.FULL.scope
+
+        /** Scopes requested through Google Play services; `email` and `profile` are non-sensitive. */
+        fun scopesFor(access: DriveAccess) = listOf(Scope(access.scope), Scope("email"), Scope("profile"))
         private const val TOKEN_TTL_MS = 45 * 60 * 1000L // Google access tokens live ~60 min
     }
 }
