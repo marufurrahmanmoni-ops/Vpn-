@@ -128,12 +128,17 @@ fun AppRoot(vm: RootViewModel = hiltViewModel()) {
                 composable(Tab.FILES.route) { FilesScreen(onOpenViewer = { nav.navigate("viewer") }) }
                 composable("files/unified") { FilesScreen(onOpenViewer = { nav.navigate("viewer") }, initialPlace = Place.Unified(emptyList())) }
                 composable(Tab.TRANSFERS.route) { TransfersScreen() }
-                composable(Tab.ACCOUNTS.route) { AccountsScreen() }
-                composable(Tab.SETTINGS.route) { SettingsScreen(onPrivacy = { nav.navigate("privacy") }, onOAuthInfo = { nav.navigate("oauth") }) }
+                composable(Tab.ACCOUNTS.route) { AccountsScreen(onOwnClientGuide = { nav.navigate("ownclient") }) }
+                composable(Tab.SETTINGS.route) { SettingsScreen(onPrivacy = { nav.navigate("privacy") }, onOAuthInfo = { nav.navigate("oauth") }, onSync = { nav.navigate("sync") }, onServe = { nav.navigate("serve") }, onClouds = { nav.navigate("clouds") }, onPhotos = { nav.navigate("photos") }) }
                 composable("viewer") { ViewerScreen(onBack = { nav.popBackStack() }) }
                 composable("analyzer") { AnalyzerScreen(onBack = { nav.popBackStack() }) }
                 composable("privacy") { InfoScreen(R.string.set_privacy_policy, R.string.info_privacy_body) { nav.popBackStack() } }
-                composable("oauth") { InfoScreen(R.string.set_oauth_info, R.string.info_oauth_body) { nav.popBackStack() } }
+                composable("oauth") { InfoScreen(R.string.set_oauth_info, R.string.info_access_body) { nav.popBackStack() } }
+                composable("sync") { com.moni.cloudmerge.ui.sync.SyncScreen(onBack = { nav.popBackStack() }) }
+                composable("photos") { com.moni.cloudmerge.ui.photos.PhotoBackupScreen(onBack = { nav.popBackStack() }) }
+                composable("clouds") { com.moni.cloudmerge.ui.clouds.OtherCloudsScreen(onBack = { nav.popBackStack() }) }
+                composable("serve") { com.moni.cloudmerge.ui.serve.ServeScreen(onBack = { nav.popBackStack() }) }
+                composable("ownclient") { InfoScreen(R.string.own_title, R.string.info_own_body) { nav.popBackStack() } }
             }
         }
     }

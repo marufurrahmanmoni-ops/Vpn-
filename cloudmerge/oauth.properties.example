@@ -1,0 +1,4 @@
+# Copy to oauth.properties and fill in the "Desktop app" OAuth client from your Google Cloud project.
+# See docs/GOOGLE_CLOUD_SETUP.md ("sign in without adding accounts to the phone").
+browserClientId=
+browserClientSecret=

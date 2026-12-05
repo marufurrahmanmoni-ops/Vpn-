@@ -4,14 +4,18 @@
 <body>
 <p><a href="index.html">← CloudMerge</a></p>
 <h1>CloudMerge Privacy Policy</h1>
-<p class="muted">Last updated: 5 December 2026 · applies to CloudMerge 1.0.0 (<code>com.moni.cloudmerge</code>) · Developer: Md. Marufur Rahman Moni</p>
+<p class="muted">Last updated: 5 December 2026 · applies to CloudMerge 1.1.0 (<code>com.moni.cloudmerge</code>) · Developer: Md. Marufur Rahman Moni</p>
 <p>CloudMerge is a file manager that lets you use several Google Drive accounts together. It has <b>no server</b>. The developer receives no information about you, your accounts or your files.</p>
 <h2>What the app accesses, and why</h2>
 <table>
 <tr><th>Data</th><th>Why</th><th>Where it goes</th></tr>
-<tr><td>Google Drive files and metadata (scope <code>https://www.googleapis.com/auth/drive</code>)</td><td>To list, open, upload, download, copy, move, share, trash and analyse the files you choose, across your accounts</td><td>Only between your phone and Google's servers (googleapis.com) over HTTPS</td></tr>
+<tr><td>Google Drive files and metadata. Per account you choose either the whole Drive (scope <code>https://www.googleapis.com/auth/drive</code>) or only the files CloudMerge itself created (scope <code>https://www.googleapis.com/auth/drive.file</code>)</td><td>To list, open, upload, download, copy, move, share, trash and analyse the files you choose, across your accounts</td><td>Only between your phone and Google's servers (<code>googleapis.com</code>) over HTTPS</td></tr>
 <tr><td>Your Google account e-mail, name and photo (scopes <code>email</code>, <code>profile</code>)</td><td>To label your connected accounts</td><td>Stored on your phone only</td></tr>
-<tr><td>Files and folders you pick on your phone</td><td>To upload, back up, download into or zip/unzip them</td><td>Read or written on your phone; uploaded only to your own Drive accounts</td></tr>
+<tr><td>Files and folders you pick on your phone (Storage Access Framework)</td><td>To upload, back up, download into or zip/unzip them</td><td>Read or written on your phone; uploaded only to your own Drive accounts</td></tr>
+<tr><td>Other cloud accounts you add (OneDrive, Dropbox, pCloud, Box, MEGA, SFTP, FTP, WebDAV) and their files</td><td>To browse and copy the files you choose</td><td>Only between your phone and that provider, through the bundled rclone program. Sign-in tokens and passwords are stored on your phone only (see below)</td></tr>
+<tr><td>Files over Wi-Fi share (if you start it)</td><td>So a computer on your Wi-Fi can open your Drive files</td><td>Only to devices on your local network that know the password; never over mobile data or the internet</td></tr>
+<tr><td>Photos and videos in your phone's gallery (<code>READ_MEDIA_IMAGES</code>, <code>READ_MEDIA_VIDEO</code>, <code>ACCESS_MEDIA_LOCATION</code>), only if you turn on Photo backup</td><td>To back them up automatically, keeping their date and location data</td><td>Uploaded only to your own Drive accounts and, if you choose, to your own Google Photos library. Nothing is deleted from the phone</td></tr>
+<tr><td>Google Photos (scope <code>https://www.googleapis.com/auth/photoslibrary.appendonly</code>), only if you choose a Google Photos account</td><td>To add backed-up photos to that account's library. This scope cannot read, change or delete anything already in Google Photos</td><td>Only between your phone and Google (<code>photoslibrary.googleapis.com</code>)</td></tr>
 <tr><td>Biometric / screen-lock result</td><td>To unlock the app, if you enable app lock</td><td>Handled by Android; CloudMerge only receives "success"</td></tr>
 </table>
 <p>CloudMerge's use and transfer of information received from Google APIs follows the <a href="https://developers.google.com/terms/api-services-user-data-policy">Google API Services User Data Policy</a>, including the Limited Use requirements.</p>
@@ -25,7 +29,9 @@
 </ul>
 <h2>Storage on your phone</h2>
 <ul>
-<li>Access tokens are kept in memory only and are never written to disk or logs.</li>
+<li>Google access tokens are kept in memory only and are never written to disk or logs.</li>
+<li>If you use your own Google client, its client secret and refresh tokens are stored in private no-backup storage, encrypted with an Android Keystore key, and revoked on account removal or Secure logout.</li>
+<li>Other clouds (OneDrive, Dropbox, pCloud, Box, MEGA, SFTP, FTP, WebDAV) are reached through the bundled rclone program, only between your phone and that provider. Its configuration (tokens, obscured passwords) is encrypted by rclone with a random password held by the Android Keystore. The Wi-Fi share password is stored the same way; the share is reachable only on your local network.</li>
 <li>Settings, the file-metadata index, favourites, the transfer queue and backup records stay in the app's private storage. They are excluded from Android cloud backup and device transfer.</li>
 <li>If you enable encryption, files are encrypted on the phone with AES-256-GCM before upload. The key is protected by the Android Keystore, and only a recovery key that you export can restore it.</li>
 <li>Files shared into CloudMerge from other apps are copied into private storage until uploaded, then deleted. Leftover copies are removed after 14 days.</li>

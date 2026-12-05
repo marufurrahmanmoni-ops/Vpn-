@@ -58,6 +58,8 @@ class FakeDrive(private val baseUrl: () -> HttpUrl) : Dispatcher() {
         log += "$account $method $path"
         fun visible(f: File) = f.account == account || account in f.sharedWith
         when {
+            method == "GET" && path == "/drive/v3/about" -> return MockResponse.Builder().code(200).addHeader("Content-Type", "application/json")
+                .body("""{"user":{"emailAddress":"$account","displayName":"Test"},"storageQuota":{"limit":"16106127360","usage":"0"}}""").build()
             method == "POST" && path == "/upload/drive/v3/files" -> {
                 val meta = DriveJson.decodeFromString(DriveFileMetadata.serializer(), body.decodeToString())
                 val sid = "s${ids.incrementAndGet()}"
@@ -95,6 +97,22 @@ class FakeDrive(private val baseUrl: () -> HttpUrl) : Dispatcher() {
             path.matches(Regex("/drive/v3/files/[^/]+/permissions/[^/]+")) && method == "DELETE" -> {
                 files[path.split('/')[4]]?.sharedWith?.remove(path.split('/')[6].removePrefix("perm-"))
                 MockResponse.Builder().code(204).build()
+            }
+            // Listing: supports "'<id>' in parents", optional "name = '<n>'", folder filter and trashed = false.
+            method == "GET" && path == "/drive/v3/files" -> {
+                val q = request.url.queryParameter("q").orEmpty()
+                val parent = Regex("'([^']+)' in parents").find(q)?.groupValues?.get(1)
+                val name = Regex("name = '([^']+)'").find(q)?.groupValues?.get(1)
+                val foldersOnly = q.contains("mimeType = 'application/vnd.google-apps.folder'")
+                val hits = files.values.filter { visible(it) && !it.trashed && (parent == null || parent in it.parents) &&
+                    (name == null || it.name == name) && (!foldersOnly || it.mime == "application/vnd.google-apps.folder") }.sortedBy { it.id }
+                ok("""{"files":[${hits.joinToString(",") { json(it) }}]}""")
+            }
+            method == "POST" && path == "/drive/v3/files" -> {
+                val meta = DriveJson.decodeFromString(DriveFileMetadata.serializer(), body.decodeToString())
+                val f = File("f${ids.incrementAndGet()}", account, meta.name ?: "untitled", meta.mimeType ?: "application/octet-stream", ByteArray(0), meta.parents ?: listOf("root"))
+                files[f.id] = f
+                ok(json(f))
             }
             path.matches(Regex("/drive/v3/files/[^/]+/copy")) && method == "POST" -> {
                 val src = files[path.split('/')[4]]?.takeIf(::visible) ?: return err(404, "notFound")

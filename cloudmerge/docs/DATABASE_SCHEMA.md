@@ -44,6 +44,7 @@ Room database `cloudmerge.db`, version 1 (identity hash `85968ccda5a5d271ba154dd
 | `changesPageToken` | TEXT | yes |  |
 | `indexComplete` | INTEGER | no |  |
 | `sortIndex` | INTEGER | no |  |
+| `access` | TEXT | no | `FULL` (scope drive) or `LIMITED` (scope drive.file); added in v4, existing rows get `FULL` |
 
 ### `cached_files`
 

@@ -135,6 +135,9 @@ class LocalFileRepository @Inject constructor(@ApplicationContext private val co
         }.getOrElse { target.delete(); null }
     }
 
+    /** A new private file for content written by other apps (Files app, WebDAV) before upload. */
+    fun newInboxFile(name: String): File = File(inbox, "${System.nanoTime()}_${sanitize(name)}")
+
     /** True for private copies made by [importShared] (safe to delete once uploaded). */
     fun isInboxCopy(ref: String): Boolean {
         val uri = Uri.parse(ref)

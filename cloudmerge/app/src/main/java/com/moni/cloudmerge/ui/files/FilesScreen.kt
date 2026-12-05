@@ -404,7 +404,8 @@ private fun SourcesList(accounts: List<DriveAccount>, roots: List<com.moni.cloud
                     SubSource(Icons.Outlined.Star, stringResource(R.string.files_starred)) { vm.navigate(Place.Collection(a.id, DriveCollection.STARRED, "Starred")) }
                     SubSource(Icons.Outlined.People, stringResource(R.string.files_shared_with_me)) { vm.navigate(Place.Collection(a.id, DriveCollection.SHARED_WITH_ME, "Shared with me")) }
                     SubSource(Icons.Outlined.History, stringResource(R.string.files_recent)) { vm.navigate(Place.Collection(a.id, DriveCollection.RECENT, "Recent")) }
-                    SubSource(Icons.Outlined.FolderShared, stringResource(R.string.files_shared_drives)) { vm.navigate(Place.SharedDrives(a.id, "Shared drives")) }
+                    // Google lists shared drives only with full Drive access.
+                    if (a.access == com.moni.cloudmerge.domain.model.DriveAccess.FULL) SubSource(Icons.Outlined.FolderShared, stringResource(R.string.files_shared_drives)) { vm.navigate(Place.SharedDrives(a.id, "Shared drives")) }
                     SubSource(Icons.Outlined.Delete, stringResource(R.string.files_trash)) { vm.navigate(Place.Collection(a.id, DriveCollection.TRASH, "Trash")) }
                 }
             }

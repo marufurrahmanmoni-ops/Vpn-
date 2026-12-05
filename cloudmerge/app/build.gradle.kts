@@ -1,3 +1,5 @@
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
@@ -16,9 +18,25 @@ android {
         applicationId = "com.moni.cloudmerge"
         minSdk = 29 // Android 10
         targetSdk = 37
-        versionCode = 1
-        versionName = "1.0.0"
+        versionCode = 5
+        versionName = "1.3.1"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+
+        // CloudMerge's own "Desktop app" OAuth client for signing in through the browser, so accounts
+        // don't have to be added to the phone. See docs/GOOGLE_CLOUD_SETUP.md. Google treats an
+        // installed app's client secret as non-confidential (it ships inside every APK).
+        val oauth = Properties().apply {
+            rootProject.file("oauth.properties").takeIf { it.isFile }?.inputStream()?.use { load(it) }
+        }
+        fun prop(k: String) = (providers.gradleProperty(k).orNull ?: oauth.getProperty(k) ?: "").trim().replace("\"", "")
+        buildConfigField("String", "BROWSER_CLIENT_ID", "\"${prop("browserClientId")}\"")
+        buildConfigField("String", "BROWSER_CLIENT_SECRET", "\"${prop("browserClientSecret")}\"")
+        // Access preselected when adding an account (default LIMITED, so strangers do not use up the
+        // 100-user allowance of an unverified app): FULL (whole Drive, needs Google verification for
+        // more than 100 users) or LIMITED (only CloudMerge's own files, no verification). See docs/PUBLISHING.md.
+        val access = prop("defaultDriveAccess").uppercase().ifEmpty { "LIMITED" }
+        require(access == "FULL" || access == "LIMITED") { "defaultDriveAccess must be FULL or LIMITED" }
+        buildConfigField("String", "DEFAULT_DRIVE_ACCESS", "\"$access\"")
     }
 
     signingConfigs {
@@ -76,7 +94,13 @@ android {
         }
     }
 
+    // rclone for other clouds, built by tools/build-rclone.sh (optional: without it the feature says so).
+    val rcloneLibs = rootProject.file("build/rclone/jniLibs")
+    if (rcloneLibs.isDirectory) sourceSets.getByName("main").jniLibs.directories.add(rcloneLibs.absolutePath)
+
     packaging {
+        // Extracted to nativeLibraryDir, the only app location Android lets a program run from.
+        jniLibs.useLegacyPackaging = true
         resources.excludes += listOf("/META-INF/{AL2.0,LGPL2.1}", "META-INF/versions/9/OSGI-INF/MANIFEST.MF")
     }
 }
@@ -158,5 +182,6 @@ val prepareRobolectricJars by tasks.registering(Sync::class) {
 tasks.withType<Test>().configureEach {
     dependsOn(prepareRobolectricJars)
     systemProperty("robolectric.offline", "true")
+    systemProperty("rclone.test.binary", rootProject.file("build/rclone/host/rclone").absolutePath)
     systemProperty("robolectric.dependency.dir", robolectricJars.get().asFile.absolutePath)
 }

@@ -1,5 +1,6 @@
 package com.moni.cloudmerge.data.db
 
+import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.Index
 import androidx.room.PrimaryKey
@@ -24,6 +25,8 @@ data class AccountEntity(
     val changesPageToken: String? = null,
     val indexComplete: Boolean = false,
     val sortIndex: Int = 0,
+    /** DriveAccess: FULL (whole Drive) or LIMITED (only files CloudMerge created). */
+    @ColumnInfo(defaultValue = "FULL") val access: String = "FULL",
 )
 
 /** Local metadata cache: offline browsing, global search, analytics and duplicate detection. */
@@ -184,4 +187,82 @@ data class BackupRunEntity(
     val queued: Int,
     val skipped: Int,
     val error: String?,
+)
+
+/** A folder pair kept in sync by a schedule (rclone copy / sync / bisync style). */
+@Entity(tableName = "sync_tasks")
+data class SyncTaskEntity(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val name: String,
+    val localTreeUri: String,
+    val localLabel: String,
+    val accountId: String,
+    val remoteFolderId: String,          // "root" = My Drive
+    val remoteLabel: String,
+    val direction: String,               // SyncDirection
+    val mode: String,                    // SyncMode
+    val deleteExtras: Boolean = false,   // explicit opt-in for any deletion
+    val intervalMinutes: Int = 0,        // 0 = manual only; WorkManager minimum is 15
+    val wifiOnly: Boolean = true,
+    val chargingOnly: Boolean = false,
+    val enabled: Boolean = true,
+    val lastRunAt: Long = 0,
+    val lastResult: String? = null,
+    val createdAt: Long,
+)
+
+/**
+ * Per-path state of a sync task: the baseline after the last successful sync ([synced]) and, while
+ * a transfer runs, what it is expected to produce. A null baseline side means "adopt at next scan".
+ */
+@Entity(tableName = "sync_state", primaryKeys = ["taskId", "path"], indices = [Index("pendingTransferId")])
+data class SyncStateEntity(
+    val taskId: Long,
+    val path: String,
+    val synced: Boolean = false,
+    val localSize: Long? = null,
+    val localModified: Long? = null,
+    val remoteId: String? = null,
+    val remoteMd5: String? = null,
+    val remoteSize: Long? = null,
+    val remoteModified: Long? = null,
+    val pendingTransferId: Long? = null,
+    val pendingKind: String? = null,     // UPLOAD | DOWNLOAD
+    val pendingLocalSize: Long? = null,
+    val pendingLocalModified: Long? = null,
+    val pendingRemoteId: String? = null,
+    val pendingRemoteMd5: String? = null,
+    val pendingRemoteSize: Long? = null,
+    val pendingRemoteModified: Long? = null,
+    /** Old version to remove once the new transfer is verified (Drive file id or document uri). */
+    val replaceRef: String? = null,
+)
+
+@Entity(tableName = "sync_runs", indices = [Index("taskId")])
+data class SyncRunEntity(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val taskId: Long,
+    val startedAt: Long,
+    val finishedAt: Long,
+    val uploads: Int,
+    val downloads: Int,
+    val deletions: Int,
+    val conflicts: Int,
+    val conflictPaths: String? = null,   // first few, newline separated
+    val error: String? = null,
+)
+
+/** Automatic photo backup: what happened to one phone photo/video for one target (Drive or a Photos library). */
+@Entity(tableName = "media_backup", primaryKeys = ["mediaId", "target"], indices = [Index("transferId")])
+data class MediaBackupEntity(
+    val mediaId: Long,
+    val target: String,            // "DRIVE" or "PHOTOS:<account>"
+    val name: String,
+    val size: Long,
+    val modified: Long,
+    val state: String,             // QUEUED, DONE, FAILED
+    val transferId: Long? = null,  // Drive: the queued transfer
+    val remoteId: String? = null,  // Drive file id or Photos media item id
+    val error: String? = null,
+    val updatedAt: Long,
 )

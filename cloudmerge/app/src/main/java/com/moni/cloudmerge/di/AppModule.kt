@@ -34,6 +34,8 @@ object AppModule {
     @Provides fun transferDao(db: AppDatabase) = db.transfers()
     @Provides fun chunkDao(db: AppDatabase) = db.chunks()
     @Provides fun backupDao(db: AppDatabase) = db.backup()
+    @Provides fun syncDao(db: AppDatabase) = db.sync()
+    @Provides fun mediaBackupDao(db: AppDatabase) = db.media()
 
     /** HTTPS only (TLS 1.2+), no logging interceptor: request headers carry bearer tokens. */
     @Provides @Singleton

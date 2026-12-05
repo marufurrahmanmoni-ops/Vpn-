@@ -22,7 +22,25 @@ jobs:
         run: |
           SDKM="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
           yes | "$SDKM" --licenses > /dev/null || true
-          "$SDKM" "platforms;android-37.2" "build-tools;37.0.0" > /dev/null
+          "$SDKM" "platforms;android-37.2" "build-tools;37.0.0" "ndk;30.0.16248370" > /dev/null
+      - uses: actions/setup-go@v5
+        with: { go-version: "1.26", cache: false }
+      - name: Cache rclone build
+        uses: actions/cache@v4
+        with:
+          path: cloudmerge/build/rclone/jniLibs
+          key: rclone-${{ hashFiles('cloudmerge/tools/build-rclone.sh') }}
+      - name: Build rclone (Android + host for tests)
+        run: |
+          export ANDROID_NDK_HOME="$ANDROID_HOME/ndk/30.0.16248370"
+          if [ ! -f build/rclone/jniLibs/arm64-v8a/librclone.so ]; then tools/build-rclone.sh build/rclone android; fi
+          tools/build-rclone.sh build/rclone host
+      - name: Built-in browser sign-in client (optional repository secrets)
+        env:
+          ID: ${{ secrets.CM_BROWSER_CLIENT_ID }}
+          SECRET: ${{ secrets.CM_BROWSER_CLIENT_SECRET }}
+        run: |
+          if [ -n "$ID" ]; then printf 'browserClientId=%s\nbrowserClientSecret=%s\n' "$ID" "$SECRET" > oauth.properties; fi
       - name: Unit, Robolectric and end-to-end tests
         run: ./gradlew --no-daemon :app:testDebugUnitTest
       - name: Lint

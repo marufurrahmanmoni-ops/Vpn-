@@ -16,6 +16,7 @@ import com.moni.cloudmerge.data.db.AccountDao
 import com.moni.cloudmerge.data.drive.ReauthRequiredException
 import com.moni.cloudmerge.data.drive.TokenProvider
 import com.moni.cloudmerge.domain.model.AuthState
+import com.moni.cloudmerge.domain.model.DriveAccess
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.sync.Mutex
@@ -38,6 +39,7 @@ import kotlin.coroutines.resumeWithException
 class GoogleAuthManager @Inject constructor(
     @ApplicationContext private val context: Context,
     private val accountDao: AccountDao,
+    private val own: OwnClientAuth,
 ) : TokenProvider {
 
     private data class CachedToken(val token: String, val expiresAt: Long)
@@ -52,9 +54,9 @@ class GoogleAuthManager @Inject constructor(
         data class NeedsUi(val pendingIntent: PendingIntent) : Outcome
     }
 
-    private fun request(email: String?, selectAccount: Boolean): AuthorizationRequest =
+    private fun request(email: String?, selectAccount: Boolean, access: DriveAccess): AuthorizationRequest =
         AuthorizationRequest.builder()
-            .setRequestedScopes(SCOPES)
+            .setRequestedScopes(scopesFor(access))
             .apply {
                 email?.let { setAccount(Account(it, "com.google")) }
                 if (selectAccount) setPrompt(AuthorizationRequest.Prompt.SELECT_ACCOUNT)
@@ -62,10 +64,10 @@ class GoogleAuthManager @Inject constructor(
             .build()
 
     /** Starts adding a new account: always shows the account chooser so a different account can be picked. */
-    suspend fun beginAddAccount(): Outcome = toOutcome(client.authorize(request(email = null, selectAccount = true)).await())
+    suspend fun beginAddAccount(access: DriveAccess): Outcome = toOutcome(client.authorize(request(email = null, selectAccount = true, access)).await())
 
     /** Starts re-authorization for a known account (shows consent if needed). */
-    suspend fun beginReauthorize(email: String): Outcome = toOutcome(client.authorize(request(email, selectAccount = false)).await())
+    suspend fun beginReauthorize(email: String, access: DriveAccess): Outcome = toOutcome(client.authorize(request(email, selectAccount = false, access)).await())
 
     /** Completes a flow after the IntentSender returned. */
     fun completeFromIntent(data: Intent?): Outcome.Authorized {
@@ -88,12 +90,14 @@ class GoogleAuthManager @Inject constructor(
      */
     override suspend fun accessToken(accountId: String): String {
         cache[accountId]?.takeIf { it.expiresAt > System.currentTimeMillis() }?.let { return it.token }
+        if (own.hasCredential(accountId)) return ownToken(accountId)
         val mutex = locks.getOrPut(accountId) { Mutex() }
         return mutex.withLock {
             cache[accountId]?.takeIf { it.expiresAt > System.currentTimeMillis() }?.let { return@withLock it.token }
-            val email = accountDao.get(accountId)?.email ?: accountId
+            val entity = accountDao.get(accountId)
+            val email = entity?.email ?: accountId
             val result = try {
-                client.authorize(request(email, selectAccount = false)).await()
+                client.authorize(request(email, selectAccount = false, DriveAccess.of(entity?.access))).await()
             } catch (e: Exception) {
                 SafeLog.w("silent authorization failed", e)
                 throw java.io.IOException("Google authorization unavailable: ${e.javaClass.simpleName}", e)
@@ -108,30 +112,91 @@ class GoogleAuthManager @Inject constructor(
         }
     }
 
+    /** Accounts connected with the user's own OAuth client refresh through oauth2.googleapis.com. */
+    private suspend fun ownToken(accountId: String): String = try {
+        own.accessToken(accountId).also { accountDao.setAuthState(accountId, AuthState.OK.name) }
+    } catch (e: InvalidGrantException) {
+        SafeLog.w("own-client grant rejected", e)
+        accountDao.setAuthState(accountId, AuthState.NEEDS_REAUTH.name)
+        throw ReauthRequiredException(accountId)
+    }
+
+    // ---- Extra scopes (Google Photos upload) ----------------------------------------------------
+
+    private val scopedCache = ConcurrentHashMap<String, CachedToken>()
+
+    /** Starts asking [email] for [scope] (shows Google's consent screen if not granted yet). */
+    suspend fun beginScope(email: String, scope: String): Outcome =
+        toOutcome(client.authorize(AuthorizationRequest.builder().setRequestedScopes(listOf(Scope(scope))).setAccount(Account(email, "com.google")).build()).await())
+
+    fun rememberScoped(accountId: String, scope: String, token: String) {
+        scopedCache["$scope|${accountId.lowercase()}"] = CachedToken(token, System.currentTimeMillis() + TOKEN_TTL_MS)
+    }
+
+    fun dropScoped(accountId: String, scope: String) { scopedCache.remove("$scope|${accountId.lowercase()}") }
+
+    /** True when [scope] can be used for [accountId] without asking the user again (Play services: checked silently). */
+    suspend fun hasScope(accountId: String, scope: String): Boolean =
+        if (own.hasCredential(accountId)) own.hasScope(accountId, scope) else runCatching { scopedToken(accountId, scope) }.isSuccess
+
+    /**
+     * A token for [scope] for background work. Accounts signed in through the browser use their
+     * stored grant (which covers every scope granted); others ask Play services silently.
+     * @throws ScopeConsentRequired when the user has to allow it first.
+     */
+    suspend fun scopedToken(accountId: String, scope: String): String {
+        if (own.hasCredential(accountId)) {
+            if (!own.hasScope(accountId, scope)) throw ScopeConsentRequired(accountId, scope)
+            return ownToken(accountId)
+        }
+        val k = "$scope|${accountId.lowercase()}"
+        scopedCache[k]?.takeIf { it.expiresAt > System.currentTimeMillis() }?.let { return it.token }
+        val email = accountDao.get(accountId)?.email ?: accountId
+        val r = client.authorize(AuthorizationRequest.builder().setRequestedScopes(listOf(Scope(scope))).setAccount(Account(email, "com.google")).build()).await()
+        if (r.hasResolution() || r.accessToken == null) throw ScopeConsentRequired(accountId, scope)
+        rememberScoped(accountId, scope, r.accessToken!!)
+        return r.accessToken!!
+    }
+
+    /** Token source for one extra scope, for API clients. */
+    fun scopedProvider(scope: String) = object : TokenProvider {
+        override suspend fun accessToken(accountId: String) = scopedToken(accountId, scope)
+        override suspend fun invalidate(accountId: String, token: String) {
+            dropScoped(accountId, scope)
+            if (own.hasCredential(accountId)) own.invalidate(accountId)
+            else runCatching { client.clearToken(ClearTokenRequest.builder().setToken(token).build()).await() }
+        }
+    }
+
     override suspend fun invalidate(accountId: String, token: String) {
         cache.remove(accountId)
+        if (own.hasCredential(accountId)) { own.invalidate(accountId); return }
         runCatching { client.clearToken(ClearTokenRequest.builder().setToken(token).build()).await() }
     }
 
     /** Secure logout for one account: drop cached token and revoke the app's Drive grant. */
     suspend fun revoke(accountId: String) {
-        val email = accountDao.get(accountId)?.email ?: accountId
+        if (own.hasCredential(accountId)) { cache.remove(accountId); own.revoke(accountId); return }
+        val entity = accountDao.get(accountId)
+        val email = entity?.email ?: accountId
         cache.remove(accountId)?.let { runCatching { client.clearToken(ClearTokenRequest.builder().setToken(it.token).build()).await() } }
         runCatching {
-            client.revokeAccess(RevokeAccessRequest.builder().setAccount(Account(email, "com.google")).setScopes(SCOPES).build()).await()
+            client.revokeAccess(RevokeAccessRequest.builder().setAccount(Account(email, "com.google")).setScopes(scopesFor(DriveAccess.of(entity?.access))).build()).await()
         }.onFailure { SafeLog.w("revoke failed", it) }
     }
 
-    fun clearMemory() = cache.clear()
+    fun clearMemory() { cache.clear(); scopedCache.clear(); own.clearMemory() }
 
     companion object {
         /**
          * Full Drive access is required to browse, move and copy existing files. It is a *restricted*
          * scope: public distribution needs Google OAuth verification + a security assessment.
-         * See docs/GOOGLE_CLOUD_SETUP.md.
+         * [DriveAccess.LIMITED] uses the non-sensitive `drive.file` scope instead. See docs/PUBLISHING.md.
          */
-        const val DRIVE_SCOPE = "https://www.googleapis.com/auth/drive"
-        val SCOPES = listOf(Scope(DRIVE_SCOPE), Scope("email"), Scope("profile"))
+        val DRIVE_SCOPE = DriveAccess.FULL.scope
+
+        /** Scopes requested through Google Play services; `email` and `profile` are non-sensitive. */
+        fun scopesFor(access: DriveAccess) = listOf(Scope(access.scope), Scope("email"), Scope("profile"))
         private const val TOKEN_TTL_MS = 45 * 60 * 1000L // Google access tokens live ~60 min
     }
 }
@@ -141,3 +206,6 @@ suspend fun <T> Task<T>.await(): T = suspendCancellableCoroutine { cont ->
     addOnFailureListener { cont.resumeWithException(it) }
     addOnCanceledListener { cont.cancel() }
 }
+
+/** The user has to allow an extra permission (for example Google Photos upload) for this account. */
+class ScopeConsentRequired(val accountId: String, val scope: String) : java.io.IOException("Permission needed for $accountId")

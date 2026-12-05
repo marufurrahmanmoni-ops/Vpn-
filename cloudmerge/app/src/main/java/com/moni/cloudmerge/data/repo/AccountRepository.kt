@@ -54,7 +54,7 @@ class AccountRepository @Inject constructor(
      * Registers an account after a successful authorization. Reads the account e-mail and quota from
      * Drive itself, so no profile data is invented.
      */
-    suspend fun addAuthorized(token: String, emailHint: String?): DriveAccount {
+    suspend fun addAuthorized(token: String, emailHint: String?, access: com.moni.cloudmerge.domain.model.DriveAccess = com.moni.cloudmerge.domain.model.DriveAccess.FULL): DriveAccount {
         val tempId = "pending:" + System.nanoTime()
         auth.remember(tempId, token)
         val about = drive.about(tempId)
@@ -81,6 +81,7 @@ class AccountRepository @Inject constructor(
             changesPageToken = existing?.changesPageToken,
             indexComplete = existing?.indexComplete ?: false,
             sortIndex = existing?.sortIndex ?: dao.count(),
+            access = access.name,
         )
         dao.upsert(entity)
         return entity.toDomain()
@@ -151,4 +152,5 @@ fun AccountEntity.toDomain() = DriveAccount(
     excludedFromUnified = excludedFromUnified,
     addedAt = addedAt,
     lastSyncAt = lastSyncAt,
+    access = com.moni.cloudmerge.domain.model.DriveAccess.of(access),
 )

@@ -12,3 +12,6 @@ keystore.properties
 
 # Public development signing key (fixed SHA-1 so the OAuth Android client works for every debug build)
 !keystore/dev-debug.keystore
+
+# Built-in browser sign-in client (kept out of git; CI uses repository secrets)
+oauth.properties
