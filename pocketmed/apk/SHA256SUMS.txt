@@ -1,1 +1,1 @@
-4f51993cfa1fabce5b3b3cd3a0bf50ba96825ae57dc10c2427db456aecaba755  PocketMedAI-0.4.0.apk
+741794bed2bb42fcfd0f87c4d6f9c342b447df6146310fe27b025344b6024408  PocketMedAI-0.5.0.apk

@@ -6,7 +6,7 @@ PocketMed AI is an offline-first medical information assistant for Android. It r
 
 Developer: **Md.Marufur Rahman Moni** (shown with photo on the About screen).
 
-Status: **v0.4.0, phases 1 and 2** of the roadmap (research, architecture, model manager, real on-device inference, chat). Later phases are listed under [Not yet implemented](#not-yet-implemented).
+Status: **v0.5.0, phases 1 and 2** of the roadmap (research, architecture, model manager, real on-device inference, chat). Later phases are listed under [Not yet implemented](#not-yet-implemented).
 
 ---
 
@@ -72,6 +72,14 @@ Everything below was checked against the live sources while building. Nothing wa
 - Only the searched question is sent. Chats, attachments and recordings are never sent.
 - **Honest limits:** DuckDuckGo has no official API, so this can break if its page changes or it blocks automated requests. PubMed's relevance ranking can return research papers that are only loosely related to a consumer question.
 
+**Speed** (Settings → Speed; measured, see Testing)
+- **Short, fast answers** (on by default): the model is asked for a direct answer and a few key points. Every safety rule still applies. Ask "explain in detail" to get a long answer.
+- With short answers on, **MedGemma 1.5 skips its hidden reasoning**: the runtime is told never to produce the token that opens it (`<unused94>`, id 100). The model often reasoned for 25–70 s before writing anything; telling it not to reason in the prompt did not stop it, and the runtime's thinking switch had no effect on this model.
+- **The model loads when the chat opens**, not when you press send, followed by a tiny warm-up turn so the first answer does not pay for reading the model file. Can be switched off.
+- A shorter system prompt with the same rules (about 30% fewer tokens for the phone to read before every answer).
+- Web search runs while the model loads. All sources and pages are fetched at the same time, with short timeouts (a slow site is skipped after at most 12 s). With short answers on, at most 4,000 characters of web text go to the model.
+- The streaming reply is redrawn at most about 16 times a second instead of on every token.
+
 **UI** (Jetpack Compose, Material 3)
 - Onboarding: language, disclaimer acceptance, device check, privacy.
 - Chat with drawer (search, pin, rename, delete). Markdown rendering for tables, code, lists and math blocks.
@@ -126,7 +134,7 @@ echo "sdk.dir=$ANDROID_HOME" > local.properties
 
 | Check | Result |
 |---|---|
-| Unit tests (`testDebugUnitTest`) | **41/41 passed**: downloader with resume, 401, 416 and size mismatch (6), logic tests for emergency detection, context fitting, prompt, tree parsing, SHA-256, catalog including mirror pinning, WAV and resampling (12), Markdown parser (2), reasoning filter including DeepSeek formats (9), web search (11): parsers checked against real Wikipedia, PubMed and DuckDuckGo responses saved on 2026-12-05, page text extraction, link detection, prompt safety, an end-to-end search against a mock server, and error reporting |
+| Unit tests (`testDebugUnitTest`) | **40/40 passed** (earlier versions of this README said 41; the real count was 40): downloader with resume, 401, 416 and size mismatch (6), logic tests for emergency detection, context fitting, prompt, tree parsing, SHA-256, catalog including mirror pinning, WAV and resampling (12), Markdown parser (2), reasoning filter including DeepSeek formats (9), web search (11): parsers checked against real Wikipedia, PubMed and DuckDuckGo responses saved on 2026-12-05, page text extraction, link detection, prompt safety, an end-to-end search against a mock server, and error reporting |
 | Android Lint | 0 errors |
 | Release APK | Built, 16 KB zipalign check passed, v2 signature, minSdk 29 / target 37, arm64-v8a |
 | Real inference | `tools/inference-check` runs the **same LiteRT-LM calls as the app** on the JVM build of the runtime with Gemma 4 E2B on CPU (x86 host). Streaming, history through `initialMessages`, image input (it correctly read "Haemoglobin: 10.2 g/dL" from a generated image), `cancelProcess()` and benchmark info all worked. That run also caught a Stop-button bug, which is now fixed. |
@@ -136,6 +144,7 @@ echo "sdk.dir=$ANDROID_HOME" > local.properties
 | Web search, live | The app's web code ran against the real services from this server. DuckDuckGo returned 5 results and 2 pages were read (Healthline, MyMedicalScore). PubMed returned 3 abstracts after the keyword fix (it returned none before; the live test found this). Bengali Wikipedia worked. **English Wikipedia answered "too many requests"** to this shared cloud server; the app shows this as a notice. The WHO hypertension fact sheet was read cleanly (9,046 characters). |
 | Qwen3.5 4B, real run | SHA-256 matched. Given real Wikipedia, PubMed and DuckDuckGo results for "Is 150/95 high?", it answered correctly (stage 2), cited [1] [2] [3], and recommended seeing a clinician. Bengali fever question: a useful, safe answer with a few odd words (one word contained a Cyrillic letter). About 5–8 tokens/s on the x86 host; 25 s to the first word with the long web prompt. |
 | Gemma 4 E4B, real run | SHA-256 matched. Same web prompt: correct (stage 2), cited [1] [2] [3]. Bengali answer was clean and safe. About 5–10 tokens/s on the x86 host; 6 s to the first word. |
+| Speed, real runs | Same question ("Is 150/95 high? What should I do?"), CPU, 4 threads, x86 host. **MedGemma 1.5:** first visible word after 49 s and 26–70 s on other questions with the old behaviour (hidden reasoning); with short answers and the reasoning token blocked, **5 s every time (4 of 4 questions)**, whole answer 19–35 s. Prompt wording alone ("do not think first") still reasoned in 3 of 4 runs. **Gemma 4 E4B:** whole answer 31 s → 15 s with short answers. **Qwen3.5 4B:** 52 s → 22 s. The first message after loading a model was 15–30 times slower in one run (prefill 3–5 tokens/s instead of 50–165) while the model file was still being read from disk; this is what the warm-up turn is for, but a repeat run with the file already cached could not show the difference. **Model error seen in these runs, with and without the change:** MedGemma 1.5 called a fasting glucose of 130 mg/dL "impaired fasting glucose"; 126 mg/dL or more is in the diabetes range when confirmed by a repeat test. |
 | Download integrity | A real 2.6 GB model download matched the Hub's LFS SHA-256. |
 
 **Not tested:** the app has **not run on a physical Android phone or emulator** yet, so phone speeds, GPU and NPU backends and the UI flow are unverified. The gated MedGemma download was not tested because no licence-accepted token was available. The x86 benchmark numbers (about 21 tokens/s decode) say nothing about phone performance and are not shown in the app.
