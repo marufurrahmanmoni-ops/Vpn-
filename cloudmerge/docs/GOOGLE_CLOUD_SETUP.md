@@ -51,6 +51,21 @@ On the phone: CloudMerge → **Accounts → Add Google account** → choose the 
 | "Google hasn't verified this app" | Normal in Testing mode. Choose **Continue**. |
 | An account shows **Needs sign-in** after about a week | Testing-mode grants for restricted scopes can expire. Tap **Reconnect**. |
 
+## Optional — sign in without adding accounts to the phone
+
+Google Play services only offers accounts that are already in the phone's Settings → Accounts. To let users sign in with **any** Google account straight from CloudMerge (in the browser), give the build one extra client. This is done once by whoever builds the APK; users do nothing.
+
+1. In the same project: **Google Auth Platform → Clients → Create client**, type **Desktop app**, name it "CloudMerge browser sign-in". Create.
+2. Copy its **Client ID** and **Client secret** into `cloudmerge/oauth.properties`:
+   ```properties
+   browserClientId=123456789-abc.apps.googleusercontent.com
+   browserClientSecret=GOCSPX-...
+   ```
+   (or pass `-PbrowserClientId=… -PbrowserClientSecret=…` to Gradle). Google treats an installed app's client secret as non-confidential: it ships inside every copy of the APK, so committing it is acceptable. The consent screen, test users and scopes are shared with the Android client.
+3. Rebuild. **Add account** now offers *Sign in with the browser (any Google account)* next to the phone's account list. The browser opens Google's own sign-in page; CloudMerge receives the answer on `127.0.0.1` with PKCE and stores a refresh token encrypted with the Android Keystore.
+
+In Testing mode the same rules apply as above: each account must be a test user, and Google expires these sign-ins after about 7 days (tap **Reconnect**). Publishing removes the 7-day limit.
+
 ## Publishing (verification)
 
 The full `drive` scope is a **restricted scope**. Testing mode is fine for personal use. To let anyone install it, for example from Google Play:

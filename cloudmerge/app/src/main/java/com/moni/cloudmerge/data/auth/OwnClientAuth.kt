@@ -65,9 +65,11 @@ class KeystoreSecretStore @Inject constructor(
 class OwnClientAuth(
     private val oauth: LoopbackOAuth,
     private val store: SecretStore,
+    /** CloudMerge's built-in browser client (from the build), used when the user has none of their own. */
+    val builtIn: OAuthClient? = null,
     private val clock: () -> Long = System::currentTimeMillis,
 ) {
-    @Inject constructor(http: OkHttpClient, store: KeystoreSecretStore) : this(LoopbackOAuth(http), store)
+    @Inject constructor(http: OkHttpClient, store: KeystoreSecretStore) : this(LoopbackOAuth(http), store, builtIn = fromBuild())
 
     @Serializable
     data class Credential(val clientId: String, val clientSecret: String? = null, val refreshToken: String)
@@ -101,8 +103,11 @@ class OwnClientAuth(
         _client.value = null
     }
 
+    /** The client for browser sign-in: the user's own if set up, otherwise the built-in one. */
+    fun browserClient(): OAuthClient? = _client.value ?: builtIn
+
     fun begin(loginHint: String?): LoopbackOAuth.Session {
-        val c = _client.value ?: error("Set up your own Google client in Settings first")
+        val c = browserClient() ?: error("Browser sign-in is not set up in this build")
         return oauth.start(c, SCOPES, loginHint)
     }
 
@@ -164,6 +169,10 @@ class OwnClientAuth(
     fun clearMemory() = cache.clear()
 
     companion object {
+        fun fromBuild(): OAuthClient? = com.moni.cloudmerge.BuildConfig.BROWSER_CLIENT_ID.takeIf { it.isNotEmpty() }?.let { id ->
+            runCatching { OAuthClient(id, com.moni.cloudmerge.BuildConfig.BROWSER_CLIENT_SECRET.ifEmpty { null }) }.getOrNull()?.takeIf { it.looksValid }
+        }
+
         /** Only Drive: the account e-mail is read from Drive's `about` endpoint. */
         val SCOPES = listOf(GoogleAuthManager.DRIVE_SCOPE)
         private const val CLIENT = "client.v1"

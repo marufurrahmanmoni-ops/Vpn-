@@ -165,4 +165,16 @@ class OwnClientAuthTest {
         val msg = SafeLog.redact("""refresh 1//0gAbCdEfGhIjKlMnOpQrStUv secret GOCSPX-AbC_123 code=4/xyz {"refresh_token": "abc", "access_token":"def"}""")
         listOf("1//0gAb", "GOCSPX-AbC", "4/xyz", "\"abc\"", "\"def\"").forEach { assertFalse("$it leaked: $msg", msg.contains(it)) }
     }
+
+    @Test fun builtInClientIsUsedUntilTheUserSetsTheirOwn() {
+        val builtIn = OAuthClient("111-builtin.apps.googleusercontent.com", "GOCSPX-builtin")
+        val own = OwnClientAuth(oauth, MemoryStore(), builtIn)
+        assertEquals(builtIn, own.browserClient())
+        own.begin(null).use { s -> assertEquals(builtIn, s.client); assertTrue(s.authorizationUrl.contains("111-builtin")) }
+        own.saveClient(client.clientId, client.clientSecret)
+        assertEquals("the user's own client wins", client, own.browserClient())
+        own.clearClient()
+        assertEquals(builtIn, own.browserClient())
+        assertNull(OwnClientAuth(oauth, MemoryStore()).browserClient())
+    }
 }

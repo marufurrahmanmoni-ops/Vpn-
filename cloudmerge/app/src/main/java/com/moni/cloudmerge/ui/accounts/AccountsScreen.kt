@@ -96,6 +96,8 @@ class AccountsViewModel @Inject constructor(
     private val own: OwnClientAuth,
 ) : ViewModel() {
     val ownClient = own.client
+    /** True when accounts can be signed in through the browser instead of the phone's account list. */
+    val browserAvailable get() = own.builtIn != null || own.client.value != null
     /** Non-null while the browser sign-in with the user's own client is in progress. */
     val browserSignIn = MutableStateFlow<String?>(null)
     private var browserJob: kotlinx.coroutines.Job? = null
@@ -223,14 +225,14 @@ fun AccountsScreen(onOwnClientGuide: () -> Unit = {}, vm: AccountsViewModel = hi
             })
         },
         floatingActionButton = {
-            ExtendedFloatingActionButton(onClick = { if (ownClient != null) chooseMethod = true else vm.addAccount() }, icon = { Icon(Icons.Outlined.Add, null) }, text = { Text(stringResource(R.string.acc_add)) })
+            ExtendedFloatingActionButton(onClick = { if (ownClient != null || vm.browserAvailable) chooseMethod = true else vm.addAccount() }, icon = { Icon(Icons.Outlined.Add, null) }, text = { Text(stringResource(R.string.acc_add)) })
         },
     ) { padding ->
         Column(Modifier.padding(padding).fillMaxSize()) {
             if (busy) LinearProgressIndicator(Modifier.fillMaxWidth())
             LazyColumn(contentPadding = PaddingValues(16.dp, 8.dp, 16.dp, 96.dp)) {
                 item {
-                    Text(stringResource(R.string.acc_device_note), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    Text(stringResource(if (ownClient != null || vm.browserAvailable) R.string.acc_browser_note else R.string.acc_device_note), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.padding(bottom = 12.dp))
                 }
                 if (ownClient != null) item {

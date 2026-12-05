@@ -314,8 +314,8 @@
     <string name="own_set_up">Set up</string>
     <string name="own_change">Change</string>
     <string name="own_guide">How to create one</string>
-    <string name="own_add_with_own">With my own Google client (browser)</string>
-    <string name="own_add_with_play">With Google Play services (default)</string>
+    <string name="own_add_with_own">Sign in with the browser (any Google account)</string>
+    <string name="own_add_with_play">Choose an account already on this phone</string>
     <string name="own_dialog_desc">Paste the Client ID and Client secret of a \"Desktop app\" OAuth client from your Google Cloud project. They are stored encrypted on this phone only.</string>
     <string name="own_client_id">Client ID (…apps.googleusercontent.com)</string>
     <string name="own_client_secret">Client secret</string>
@@ -406,4 +406,5 @@
     <string name="settings_other_clouds">Other clouds</string>
     <string name="serve_keystore_error">The Android Keystore is not available, so a password can\'t be stored safely and sharing is off.</string>
     <string name="own_menu">Own Google client (advanced)</string>
+    <string name="acc_browser_note">Add account lets you sign in with any Google account in your browser. It doesn\'t have to be added to the phone first. There is no limit in CloudMerge.</string>
 </resources>

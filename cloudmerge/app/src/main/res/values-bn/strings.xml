@@ -301,8 +301,8 @@
     <string name="own_set_up">সেট আপ</string>
     <string name="own_change">বদলান</string>
     <string name="own_guide">কীভাবে বানাবেন</string>
-    <string name="own_add_with_own">নিজের Google client দিয়ে (ব্রাউজার)</string>
-    <string name="own_add_with_play">Google Play services দিয়ে (সাধারণ)</string>
+    <string name="own_add_with_own">ব্রাউজারে সাইন ইন (যেকোনো Google অ্যাকাউন্ট)</string>
+    <string name="own_add_with_play">এই ফোনে থাকা অ্যাকাউন্ট বাছুন</string>
     <string name="own_dialog_desc">আপনার Google Cloud প্রজেক্টের \"Desktop app\" ধরনের OAuth client-এর Client ID ও Client secret পেস্ট করুন। এগুলো শুধু এই ফোনে এনক্রিপ্ট করে রাখা হয়।</string>
     <string name="own_client_id">Client ID (…apps.googleusercontent.com)</string>
     <string name="own_client_secret">Client secret</string>
@@ -393,4 +393,5 @@
     <string name="settings_other_clouds">অন্যান্য ক্লাউড</string>
     <string name="serve_keystore_error">Android Keystore পাওয়া যাচ্ছে না, তাই পাসওয়ার্ড নিরাপদে রাখা যাচ্ছে না এবং শেয়ার বন্ধ।</string>
     <string name="own_menu">নিজের Google client (অ্যাডভান্সড)</string>
+    <string name="acc_browser_note">Add account চাপলে ব্রাউজারে যেকোনো Google অ্যাকাউন্ট দিয়ে সাইন ইন করা যায়। আগে ফোনে অ্যাকাউন্ট যোগ করতে হয় না। CloudMerge-এ কোনো সীমা নেই।</string>
 </resources>

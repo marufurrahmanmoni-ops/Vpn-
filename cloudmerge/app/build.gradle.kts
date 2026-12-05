@@ -1,3 +1,5 @@
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
@@ -19,6 +21,16 @@ android {
         versionCode = 2
         versionName = "1.1.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+
+        // CloudMerge's own "Desktop app" OAuth client for signing in through the browser, so accounts
+        // don't have to be added to the phone. See docs/GOOGLE_CLOUD_SETUP.md. Google treats an
+        // installed app's client secret as non-confidential (it ships inside every APK).
+        val oauth = Properties().apply {
+            rootProject.file("oauth.properties").takeIf { it.isFile }?.inputStream()?.use { load(it) }
+        }
+        fun prop(k: String) = (providers.gradleProperty(k).orNull ?: oauth.getProperty(k) ?: "").trim().replace("\"", "")
+        buildConfigField("String", "BROWSER_CLIENT_ID", "\"${prop("browserClientId")}\"")
+        buildConfigField("String", "BROWSER_CLIENT_SECRET", "\"${prop("browserClientSecret")}\"")
     }
 
     signingConfigs {

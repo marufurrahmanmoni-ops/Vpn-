@@ -25,7 +25,7 @@
 
 1. Install the APK and complete the [Google Cloud setup](GOOGLE_CLOUD_SETUP.md) once.
 2. Android 13+ asks for permission to show notifications. Allow it so you can see transfer progress.
-3. **Accounts → Add Google account.** Android shows the Google accounts on the phone. You can add another one from that picker. Google then shows its own consent screen. CloudMerge never sees your password.
+3. **Accounts → Add Google account.** If the build has browser sign-in (see GOOGLE_CLOUD_SETUP.md), choose *Sign in with the browser* to use any Google account without adding it to the phone. Otherwise Android shows the Google accounts on the phone, and you can add another one from that picker. Google then shows its own consent screen. CloudMerge never sees your password.
 4. After an account connects, CloudMerge reads its quota and starts building a file index in the background. The index enables offline browsing, fast search and the analyzer.
 
 ## 2. Home
