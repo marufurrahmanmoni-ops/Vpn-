@@ -392,4 +392,5 @@
     <string name="rc_url">ঠিকানা (https://…)</string>
     <string name="settings_other_clouds">অন্যান্য ক্লাউড</string>
     <string name="serve_keystore_error">Android Keystore পাওয়া যাচ্ছে না, তাই পাসওয়ার্ড নিরাপদে রাখা যাচ্ছে না এবং শেয়ার বন্ধ।</string>
+    <string name="own_menu">নিজের Google client (অ্যাডভান্সড)</string>
 </resources>

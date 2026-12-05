@@ -214,6 +214,12 @@ fun AccountsScreen(onOwnClientGuide: () -> Unit = {}, vm: AccountsViewModel = hi
         topBar = {
             TopAppBar(title = { Text(stringResource(R.string.acc_title)) }, actions = {
                 IconButton(onClick = { vm.refresh() }) { Icon(Icons.Outlined.Refresh, stringResource(R.string.refresh)) }
+                // Own client is an advanced, optional setting: normal sign-in needs nothing from the user.
+                var menu by remember { mutableStateOf(false) }
+                IconButton(onClick = { menu = true }) { Icon(Icons.Outlined.MoreVert, stringResource(R.string.more)) }
+                DropdownMenu(menu, { menu = false }) {
+                    DropdownMenuItem(text = { Text(stringResource(R.string.own_menu)) }, onClick = { menu = false; editOwnClient = true })
+                }
             })
         },
         floatingActionButton = {
@@ -227,7 +233,7 @@ fun AccountsScreen(onOwnClientGuide: () -> Unit = {}, vm: AccountsViewModel = hi
                     Text(stringResource(R.string.acc_device_note), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.padding(bottom = 12.dp))
                 }
-                item {
+                if (ownClient != null) item {
                     OwnClientCard(ownClient, onEdit = { editOwnClient = true }, onGuide = onOwnClientGuide, onClear = { vm.clearOwnClient() })
                     Spacer(Modifier.height(12.dp))
                 }

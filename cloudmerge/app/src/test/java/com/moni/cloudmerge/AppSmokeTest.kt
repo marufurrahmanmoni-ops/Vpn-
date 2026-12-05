@@ -3,6 +3,7 @@ package com.moni.cloudmerge
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.hasScrollAction
@@ -77,9 +78,13 @@ class AppSmokeTest {
         compose.onNodeWithText(text(R.string.rc_not_included)).assertExists()
     }
 
-    @Test fun ownClientCardOnAccounts() {
+    @Test fun ownClientIsHiddenUntilChosenFromTheMenu() {
         compose.onAllNodesWithText(text(R.string.nav_accounts))[0].performClick()
         compose.waitForIdle()
-        compose.onNodeWithText(text(R.string.own_title)).assertExists()
+        compose.onNodeWithText(text(R.string.own_title)).assertDoesNotExist()
+        compose.onNodeWithContentDescription(text(R.string.more)).performClick()
+        compose.onNodeWithText(text(R.string.own_menu)).performClick()
+        compose.waitForIdle()
+        compose.onNodeWithText(text(R.string.own_dialog_desc)).assertExists()
     }
 }

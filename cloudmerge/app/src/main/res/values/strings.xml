@@ -405,4 +405,5 @@
     <string name="rc_url">Address (https://…)</string>
     <string name="settings_other_clouds">Other clouds</string>
     <string name="serve_keystore_error">The Android Keystore is not available, so a password can\'t be stored safely and sharing is off.</string>
+    <string name="own_menu">Own Google client (advanced)</string>
 </resources>
