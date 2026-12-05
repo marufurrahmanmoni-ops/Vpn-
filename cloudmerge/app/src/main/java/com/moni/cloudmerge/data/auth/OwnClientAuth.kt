@@ -72,7 +72,7 @@ class OwnClientAuth(
     @Inject constructor(http: OkHttpClient, store: KeystoreSecretStore) : this(LoopbackOAuth(http), store, builtIn = fromBuild())
 
     @Serializable
-    data class Credential(val clientId: String, val clientSecret: String? = null, val refreshToken: String)
+    data class Credential(val clientId: String, val clientSecret: String? = null, val refreshToken: String, val scopes: List<String> = SCOPES)
 
     @Serializable
     private data class ClientConfig(val clientId: String, val clientSecret: String? = null)
@@ -106,17 +106,21 @@ class OwnClientAuth(
     /** The client for browser sign-in: the user's own if set up, otherwise the built-in one. */
     fun browserClient(): OAuthClient? = _client.value ?: builtIn
 
-    fun begin(loginHint: String?): LoopbackOAuth.Session {
+    fun begin(loginHint: String?, scopes: List<String> = SCOPES): LoopbackOAuth.Session {
         val c = browserClient() ?: error("Browser sign-in is not set up in this build")
-        return oauth.start(c, SCOPES, loginHint)
+        return oauth.start(c, scopes, loginHint)
     }
 
     fun hasCredential(accountId: String): Boolean = store.read(key(accountId)) != null
 
+    fun hasScope(accountId: String, scope: String): Boolean = credential(accountId)?.scopes?.contains(scope) == true
+
     /** Saves the long-lived grant for [accountId] and caches the access token. */
-    fun saveCredential(accountId: String, client: OAuthClient, tokens: OAuthTokens) {
+    fun saveCredential(accountId: String, client: OAuthClient, tokens: OAuthTokens, scopes: List<String> = SCOPES) {
         val refresh = tokens.refreshToken ?: error("Google returned no refresh token. Remove CloudMerge at myaccount.google.com/connections and try again.")
-        val cred = Credential(client.clientId, client.clientSecret, refresh)
+        // include_granted_scopes: a new grant also carries the scopes granted earlier.
+        val all = (scopes + (credential(accountId)?.scopes ?: emptyList())).distinct()
+        val cred = Credential(client.clientId, client.clientSecret, refresh, all)
         store.write(key(accountId), DriveJson.encodeToString(Credential.serializer(), cred))
         remember(accountId, tokens)
     }

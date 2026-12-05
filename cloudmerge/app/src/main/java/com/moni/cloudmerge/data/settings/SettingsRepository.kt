@@ -58,6 +58,16 @@ data class AppSettings(
     val filesAppEnabled: Boolean = true,              // show CloudMerge in the system Files app (hidden while app lock is on)
     val webdavPort: Int = 8080,
     val webdavReadOnly: Boolean = false,
+    // Automatic photo backup (like Google Photos "Backup")
+    val photoBackupEnabled: Boolean = false,
+    val photoBackupDrive: Boolean = true,              // to the Unified Drive
+    val photoBackupDriveFolder: String = "Photos",     // <folder>/<year>/<month>
+    val photoBackupPhotosAccount: String? = null,      // also to this account's Google Photos library
+    val photoBackupVideos: Boolean = true,
+    val photoBackupWifiOnly: Boolean = true,
+    val photoBackupChargingOnly: Boolean = false,
+    val photoBackupBuckets: Set<String> = emptySet(),  // empty = every album on the phone
+    val photoBackupSince: Long = 0,                    // 0 = include photos already on the phone
 ) {
     val reserveBytes: Long get() = reserveMb.coerceAtLeast(0) * 1024 * 1024
     val uploadChunkBytes: Int get() = (uploadChunkMb.coerceIn(1, 64) * 4) * 256 * 1024

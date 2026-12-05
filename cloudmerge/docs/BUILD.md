@@ -36,7 +36,7 @@ Robolectric's Android runtime jar is resolved through Gradle (`prepareRobolectri
 | debug | `keystore/dev-debug.keystore` (alias `cloudmergedev`, password `android`) | Committed **on purpose**, so every checkout and the prebuilt APK share one SHA-1 that can be registered with Google once. It is a development key and protects nothing secret. |
 | release | Your own key from Gradle properties, otherwise the same dev key | See below |
 
-The prebuilt `apk/CloudMerge-1.1.0.apk` is the **release** build (minified), signed with the dev key. Its SHA-1 is `56:C7:34:5C:82:2A:9D:7C:48:EB:B9:FE:80:63:C7:C1:B4:DB:61:AA`.
+The prebuilt `apk/CloudMerge-1.2.0.apk` is the **release** build (minified), signed with the dev key. Its SHA-1 is `56:C7:34:5C:82:2A:9D:7C:48:EB:B9:FE:80:63:C7:C1:B4:DB:61:AA`.
 
 ### Release signing with your own key
 
@@ -66,5 +66,5 @@ Keep the release keystore and its passwords backed up. Losing them means you can
 
 ```bash
 sha256sum -c apk/SHA256SUMS.txt
-$ANDROID_HOME/build-tools/37.0.0/apksigner verify --print-certs apk/CloudMerge-1.1.0.apk
+$ANDROID_HOME/build-tools/37.0.0/apksigner verify --print-certs apk/CloudMerge-1.2.0.apk
 ```

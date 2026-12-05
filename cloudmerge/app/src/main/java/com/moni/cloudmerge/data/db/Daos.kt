@@ -311,3 +311,23 @@ interface SyncDao {
     @Query("DELETE FROM sync_runs WHERE taskId = :taskId")
     suspend fun deleteRuns(taskId: Long)
 }
+
+@Dao
+interface MediaBackupDao {
+    @Query("SELECT * FROM media_backup")
+    suspend fun all(): List<MediaBackupEntity>
+
+    @androidx.room.Upsert
+    suspend fun upsert(e: MediaBackupEntity)
+
+    @Query("SELECT * FROM media_backup WHERE transferId = :transferId LIMIT 1")
+    suspend fun byTransfer(transferId: Long): MediaBackupEntity?
+
+    @Query("SELECT state, COUNT(*) AS n FROM media_backup WHERE target = :target GROUP BY state")
+    fun observeCounts(target: String): Flow<List<StateCount>>
+
+    @Query("DELETE FROM media_backup")
+    suspend fun clear()
+}
+
+data class StateCount(val state: String, val n: Int)

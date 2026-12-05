@@ -119,6 +119,53 @@ class GoogleAuthManager @Inject constructor(
         throw ReauthRequiredException(accountId)
     }
 
+    // ---- Extra scopes (Google Photos upload) ----------------------------------------------------
+
+    private val scopedCache = ConcurrentHashMap<String, CachedToken>()
+
+    /** Starts asking [email] for [scope] (shows Google's consent screen if not granted yet). */
+    suspend fun beginScope(email: String, scope: String): Outcome =
+        toOutcome(client.authorize(AuthorizationRequest.builder().setRequestedScopes(listOf(Scope(scope))).setAccount(Account(email, "com.google")).build()).await())
+
+    fun rememberScoped(accountId: String, scope: String, token: String) {
+        scopedCache["$scope|${accountId.lowercase()}"] = CachedToken(token, System.currentTimeMillis() + TOKEN_TTL_MS)
+    }
+
+    fun dropScoped(accountId: String, scope: String) { scopedCache.remove("$scope|${accountId.lowercase()}") }
+
+    /** True when [scope] can be used for [accountId] without asking the user again (Play services: checked silently). */
+    suspend fun hasScope(accountId: String, scope: String): Boolean =
+        if (own.hasCredential(accountId)) own.hasScope(accountId, scope) else runCatching { scopedToken(accountId, scope) }.isSuccess
+
+    /**
+     * A token for [scope] for background work. Accounts signed in through the browser use their
+     * stored grant (which covers every scope granted); others ask Play services silently.
+     * @throws ScopeConsentRequired when the user has to allow it first.
+     */
+    suspend fun scopedToken(accountId: String, scope: String): String {
+        if (own.hasCredential(accountId)) {
+            if (!own.hasScope(accountId, scope)) throw ScopeConsentRequired(accountId, scope)
+            return ownToken(accountId)
+        }
+        val k = "$scope|${accountId.lowercase()}"
+        scopedCache[k]?.takeIf { it.expiresAt > System.currentTimeMillis() }?.let { return it.token }
+        val email = accountDao.get(accountId)?.email ?: accountId
+        val r = client.authorize(AuthorizationRequest.builder().setRequestedScopes(listOf(Scope(scope))).setAccount(Account(email, "com.google")).build()).await()
+        if (r.hasResolution() || r.accessToken == null) throw ScopeConsentRequired(accountId, scope)
+        rememberScoped(accountId, scope, r.accessToken!!)
+        return r.accessToken!!
+    }
+
+    /** Token source for one extra scope, for API clients. */
+    fun scopedProvider(scope: String) = object : TokenProvider {
+        override suspend fun accessToken(accountId: String) = scopedToken(accountId, scope)
+        override suspend fun invalidate(accountId: String, token: String) {
+            dropScoped(accountId, scope)
+            if (own.hasCredential(accountId)) own.invalidate(accountId)
+            else runCatching { client.clearToken(ClearTokenRequest.builder().setToken(token).build()).await() }
+        }
+    }
+
     override suspend fun invalidate(accountId: String, token: String) {
         cache.remove(accountId)
         if (own.hasCredential(accountId)) { own.invalidate(accountId); return }
@@ -135,7 +182,7 @@ class GoogleAuthManager @Inject constructor(
         }.onFailure { SafeLog.w("revoke failed", it) }
     }
 
-    fun clearMemory() { cache.clear(); own.clearMemory() }
+    fun clearMemory() { cache.clear(); scopedCache.clear(); own.clearMemory() }
 
     companion object {
         /**
@@ -154,3 +201,6 @@ suspend fun <T> Task<T>.await(): T = suspendCancellableCoroutine { cont ->
     addOnFailureListener { cont.resumeWithException(it) }
     addOnCanceledListener { cont.cancel() }
 }
+
+/** The user has to allow an extra permission (for example Google Photos upload) for this account. */
+class ScopeConsentRequired(val accountId: String, val scope: String) : java.io.IOException("Permission needed for $accountId")

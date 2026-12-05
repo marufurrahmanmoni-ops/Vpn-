@@ -248,3 +248,18 @@ data class SyncRunEntity(
     val conflictPaths: String? = null,   // first few, newline separated
     val error: String? = null,
 )
+
+/** Automatic photo backup: what happened to one phone photo/video for one target (Drive or a Photos library). */
+@Entity(tableName = "media_backup", primaryKeys = ["mediaId", "target"], indices = [Index("transferId")])
+data class MediaBackupEntity(
+    val mediaId: Long,
+    val target: String,            // "DRIVE" or "PHOTOS:<account>"
+    val name: String,
+    val size: Long,
+    val modified: Long,
+    val state: String,             // QUEUED, DONE, FAILED
+    val transferId: Long? = null,  // Drive: the queued transfer
+    val remoteId: String? = null,  // Drive file id or Photos media item id
+    val error: String? = null,
+    val updatedAt: Long,
+)

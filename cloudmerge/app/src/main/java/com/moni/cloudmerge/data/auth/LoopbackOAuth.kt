@@ -88,6 +88,8 @@ class LoopbackOAuth(
             .addQueryParameter("code_challenge_method", "S256")
             .addQueryParameter("state", state)
             .addQueryParameter("access_type", "offline")
+            // Adding a scope later (Google Photos) keeps the ones granted before.
+            .addQueryParameter("include_granted_scopes", "true")
             // "consent" makes Google return a refresh token again when an account is reconnected.
             .addQueryParameter("prompt", "consent select_account")
             .apply { loginHint?.let { addQueryParameter("login_hint", it) } }

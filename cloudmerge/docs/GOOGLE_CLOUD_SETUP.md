@@ -66,6 +66,16 @@ Google Play services only offers accounts that are already in the phone's Settin
 
 In Testing mode the same rules apply as above: each account must be a test user, and Google expires these sign-ins after about 7 days (tap **Reconnect**). Publishing removes the 7-day limit.
 
+## Optional — Google Photos backup
+
+Photo backup to the Unified Drive needs nothing extra. To back up into **Google Photos**:
+
+1. **APIs & Services → Library → Photos Library API → Enable** (in the same project).
+2. **Google Auth Platform → Data access → Add or remove scopes** → add `https://www.googleapis.com/auth/photoslibrary.appendonly` → Save.
+3. In Testing mode the account must still be a test user. When the user picks a Google Photos account in CloudMerge, Google asks once for the extra permission (incremental consent); Drive access is unchanged.
+
+The app only asks for the append-only scope: it can add photos but cannot list, read, change or delete anything in Google Photos.
+
 ## Publishing (verification)
 
 The full `drive` scope is a **restricted scope**. Testing mode is fine for personal use. To let anyone install it, for example from Google Play:

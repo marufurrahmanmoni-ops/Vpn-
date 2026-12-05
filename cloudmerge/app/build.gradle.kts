@@ -18,8 +18,8 @@ android {
         applicationId = "com.moni.cloudmerge"
         minSdk = 29 // Android 10
         targetSdk = 37
-        versionCode = 2
-        versionName = "1.1.0"
+        versionCode = 3
+        versionName = "1.2.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
         // CloudMerge's own "Desktop app" OAuth client for signing in through the browser, so accounts

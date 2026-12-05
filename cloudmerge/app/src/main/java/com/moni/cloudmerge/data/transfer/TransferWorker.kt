@@ -100,6 +100,7 @@ class TransferWorker @AssistedInject constructor(
     private val scheduler: TransferScheduler,
     private val backupCompletion: BackupCompletion,
     private val syncTasks: com.moni.cloudmerge.data.sync.SyncRepository,
+    private val photoBackup: com.moni.cloudmerge.data.media.PhotoBackupRepository,
 ) : CoroutineWorker(context, params) {
 
     private val nm = context.getSystemService(NotificationManager::class.java)
@@ -138,6 +139,7 @@ class TransferWorker @AssistedInject constructor(
                             completed.incrementAndGet()
                             backupCompletion.onTransferCompleted(job.id)
                             runCatching { syncTasks.onTransferCompleted(job.id) }.onFailure { SafeLog.w("sync bookkeeping failed", it) }
+                            runCatching { photoBackup.engine.onTransferCompleted(job.id) }.onFailure { SafeLog.w("photo backup bookkeeping failed", it) }
                         } catch (e: TransferInterrupted) {
                             // status already set by the user (paused / cancelled)
                         } catch (e: CancellationException) {

@@ -78,6 +78,11 @@ class AppSmokeTest {
         compose.onNodeWithText(text(R.string.rc_not_included)).assertExists()
     }
 
+    @Test fun photoBackupOpens() {
+        openFromSettings(R.string.pb_title)
+        compose.onNodeWithText(text(R.string.pb_enable)).assertExists()
+    }
+
     @Test fun ownClientIsHiddenUntilChosenFromTheMenu() {
         compose.onAllNodesWithText(text(R.string.nav_accounts))[0].performClick()
         compose.waitForIdle()

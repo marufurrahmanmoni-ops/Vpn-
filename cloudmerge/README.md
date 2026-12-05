@@ -10,7 +10,7 @@ CloudMerge is a native Android app that combines several Google Drive accounts i
 
 ## Install
 
-1. Download [`apk/CloudMerge-1.1.0.apk`](apk/CloudMerge-1.1.0.apk) and check it against [`apk/SHA256SUMS.txt`](apk/SHA256SUMS.txt).
+1. Download [`apk/CloudMerge-1.2.0.apk`](apk/CloudMerge-1.2.0.apk) and check it against [`apk/SHA256SUMS.txt`](apk/SHA256SUMS.txt).
 2. Open it on your phone and allow "Install unknown apps" for your browser or file manager when asked.
 3. Do the Google Cloud setup in [docs/GOOGLE_CLOUD_SETUP.md](docs/GOOGLE_CLOUD_SETUP.md). The APK is signed with the development key in `keystore/`, whose SHA-1 is already filled in there.
 4. Open CloudMerge → **Accounts** → **Add Google account**.
@@ -68,6 +68,7 @@ To build it yourself, see [docs/BUILD.md](docs/BUILD.md).
 | Files app | CloudMerge appears in Android's Files app and every "Open/Save" picker: Unified Drive and each account; open (seekable streaming), save (queued verified upload), new folder, rename, delete (to trash). Off while app lock is on | Built (path tree tested) |
 | Wi-Fi share | WebDAV server on the phone's Wi-Fi address only, with user name + random password (lockout after 10 wrong tries), read-only option; for computers on the same network | Tested (WebDAV protocol: PROPFIND, Range GET, PUT, MOVE, auth, lockout) |
 | Other clouds | OneDrive, Dropbox, pCloud, Box (browser sign-in), MEGA, SFTP, FTP, WebDAV/Nextcloud through the bundled, unmodified **rclone v1.76.0**: browse, download to phone, upload, new folder, delete, copy into the Unified Drive | Tested with the real rclone program on local storage (encrypted config, copy with progress, list, rename, delete, errors). **Real provider sign-ins and the Android build of rclone were not tested** (no device or provider accounts) |
+| Photo backup | New photos and videos are backed up automatically as they appear in the gallery (MediaStore watch + every 6 h), like Google Photos: to the Unified Drive in `Photos/<year>/<month>` (spread across accounts, verified transfers) and/or to one account's **Google Photos** library (Photos Library API, `photoslibrary.appendonly`, resumable uploads). Wi-Fi-only / charging-only, videos on/off, album choice, existing photos optional; nothing is deleted from the phone | Tested (planner; end to end against fake Drive and fake Google Photos: month folders, byte-exact uploads, no re-upload, edited photo re-uploaded, refused item not retried, missing consent stops quietly). **Real gallery and real Google Photos uploads were not tested on a device** |
 | Advanced | Shared-with-me and shared drives, starred files, speed limits, config export/import, chunk manifest recovery | Built |
 
 ### Not included, and why
@@ -103,7 +104,7 @@ cloudmerge/
 │   ├── data/        Drive client, Room, auth, repositories, transfer engine, workers, backup, sync, security
 │   ├── di/          Hilt modules
 │   └── ui/          Compose screens + ViewModels
-├── app/src/test/    unit, Robolectric, MockWebServer and end-to-end tests (106)
+├── app/src/test/    unit, Robolectric, MockWebServer and end-to-end tests (119)
 ├── app/schemas/     Room schema (generated)
 ├── docs/            documentation
 ├── keystore/        development signing key (public on purpose — see BUILD.md)

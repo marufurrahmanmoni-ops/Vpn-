@@ -2,7 +2,7 @@
 
 ## বাংলায় দ্রুত শুরু (Bengali quick start)
 
-1. `apk/CloudMerge-1.1.0.apk` ফোনে ইনস্টল করুন ("Install unknown apps" অনুমতি দিন)।
+1. `apk/CloudMerge-1.2.0.apk` ফোনে ইনস্টল করুন ("Install unknown apps" অনুমতি দিন)।
 2. একবার Google Cloud সেটআপ করুন: [GOOGLE_CLOUD_SETUP.md](GOOGLE_CLOUD_SETUP.md)। এটি ছাড়া Google সাইন-ইন হবে না। প্রতিটি অ্যাকাউন্ট **Test users** তালিকায় যোগ করুন।
 3. অ্যাপ খুলুন → **Accounts** → **Add Google account** → অ্যাকাউন্ট বাছুন → Google-এর সম্মতি স্ক্রিনে **Continue**। সব অ্যাকাউন্টের জন্য একই কাজ করুন।
 4. **Home**-এ সব অ্যাকাউন্টের মোট জায়গা দেখবেন। **Files → Unified Drive**-এ সব Drive একসাথে একটি ড্রাইভ হিসেবে দেখা যায়।
@@ -16,6 +16,9 @@
 - **Sync tasks:** Settings → *Sync tasks* → ফোনের ফোল্ডার ও Drive ফোল্ডার বাছুন; শুধু আপলোড, শুধু ডাউনলোড বা দুই দিকেই; কত সময় পরপর চলবে ঠিক করুন।
 - **Files অ্যাপ:** Android-এর Files অ্যাপে "CloudMerge" দেখা যাবে। **Wi-Fi share:** Settings → *Files app & Wi-Fi share* → Start; একই Wi-Fi-এর কম্পিউটার থেকে দেখানো ঠিকানায় WebDAV দিয়ে যুক্ত হোন।
 - **অন্যান্য ক্লাউড:** Settings → *Other clouds* → *Add cloud* → OneDrive/Dropbox/pCloud/Box (ব্রাউজারে সাইন-ইন) বা MEGA/SFTP/FTP/WebDAV (ফর্ম)। ফাইল ফোনে নামানো, আপলোড বা Unified Drive-এ কপি করা যায়।
+
+নতুন (1.2.0):
+- **Photo backup:** Settings → *Photo backup* → *Back up photos automatically* চালু করুন → ছবি পড়ার অনুমতি দিন। নতুন ছবি/ভিডিও নিজে থেকেই Unified Drive-এর `Photos/বছর/মাস` ফোল্ডারে যায়। চাইলে *Google Photos*-এ একটি অ্যাকাউন্ট বাছুন; প্রথমবার Google অনুমতি চাইবে। ফোন থেকে কিছু মোছা হয় না। Google Photos-এ পাঠাতে হলে Google Cloud প্রজেক্টে **Photos Library API** চালু থাকতে হবে।
 
 গোপনীয়তা: CloudMerge কখনো Google পাসওয়ার্ড চায় না, কোনো সার্ভারে ডেটা পাঠায় না, বিজ্ঞাপন বা অ্যানালিটিক্স নেই।
 
@@ -119,6 +122,13 @@ Settings → **Sync tasks** → *Add*. Pick a phone folder and a Drive folder (U
 
 ### Other clouds
 Settings → **Other clouds** → *Add cloud*. OneDrive, Dropbox, pCloud and Box open the provider's sign-in in your browser; MEGA, SFTP, FTP and WebDAV/Nextcloud ask for server and password. Tap a cloud to browse; a file's menu offers *Copy to Unified Drive*, *Download to phone* and *Delete*; the button uploads a phone file. This uses the bundled rclone program; the sign-ins are encrypted on the phone and removed by Secure logout. Not available on x86 emulators.
+
+### Photo backup (1.2.0)
+Settings → **Photo backup**. Turn on *Back up photos automatically* and allow access to photos and videos (choose *Allow all*; with *Select photos* only the chosen ones are visible). New photos and videos are backed up as soon as they appear, and at least every 6 hours:
+- **Unified Drive** (on by default): into `Photos/<year>/<month>` (folder name changeable), through the normal verified transfer queue, so they are spread across your accounts.
+- **Google Photos** (optional): pick one account. Google asks once for permission to *add* to its Photos library; CloudMerge cannot see or change anything already there. Google limits photos to 200 MB and videos to 20 GB.
+
+Options: Wi-Fi only, while charging only, include videos, which albums (default: all), and whether to include photos taken before backup was turned on. Nothing is ever deleted from the phone. *Back up now* runs it immediately; *Reset* forgets what was backed up (files already uploaded stay).
 
 ## 8. Storage analyzer
 
